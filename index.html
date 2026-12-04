@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jukebox: Retro-Modern Music Selection System</title>
+  <!-- Tailwind CSS -->
+  <script src="./assets/js/tailwindcss.js"></script>
+  <!-- Fuentes Retro-Modernas -->
+  <link rel="stylesheet" href="./assets/fonts/fonts.css">
+  <!-- Iconos Phosphor -->
+  <link rel="stylesheet" href="./assets/icons/fill/style.css">
+  <link rel="stylesheet" href="./assets/icons/bold/style.css">
+
+  <script>
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              display: ['Orbitron', 'sans-serif'],
+              mono: ['Share Tech Mono', 'monospace'],
+            },
+            colors: {
+              neonPink: 'rgb(var(--theme-neonPink-rgb) / <alpha-value>)',
+              neonCyan: 'rgb(var(--theme-neonCyan-rgb) / <alpha-value>)',
+              neonAmber: 'rgb(var(--theme-neonAmber-rgb) / <alpha-value>)',
+              neonPurple: 'rgb(var(--theme-neonPurple-rgb) / <alpha-value>)',
+              chassisDark: 'rgb(var(--theme-chassisDark-rgb) / <alpha-value>)',
+              chassisPanel: 'rgb(var(--theme-chassisPanel-rgb) / <alpha-value>)',
+            }
+          }
+        }
+      };
+    }
+  </script>
+
+  <style>
+    :root {
+      --theme-neonPink: #ff2a85;
+      --theme-neonPink-rgb: 255 42 133;
+      --theme-neonCyan: #00f3ff;
+      --theme-neonCyan-rgb: 0 243 255;
+      --theme-neonAmber: #ffb703;
+      --theme-neonAmber-rgb: 255 183 3;
+      --theme-neonPurple: #b5179e;
+      --theme-neonPurple-rgb: 181 23 158;
+      --theme-chassisDark: #0b0c14;
+      --theme-chassisDark-rgb: 11 12 20;
+      --theme-chassisPanel: #141625;
+      --theme-chassisPanel-rgb: 20 22 37;
+      --theme-bgBase: #07080d;
+      --theme-bgBase-rgb: 7 8 13;
+      --theme-textPrimary: #f1f5f9;
+      --theme-textPrimary-rgb: 241 245 249;
+    }
+
+    body {
+      background-color: var(--theme-bgBase);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgb(var(--theme-neonPink-rgb) / 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 85% 75%, rgb(var(--theme-neonCyan-rgb) / 0.14) 0%, transparent 45%),
+        linear-gradient(180deg, var(--theme-bgBase) 0%, #05060a 100%);
+      color: var(--theme-textPrimary);
+      overflow-x: hidden;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    .jukebox-arch {
+      border-radius: 2.5rem 2.5rem 1.25rem 1.25rem;
+      box-shadow:
+        0 0 25px rgb(var(--theme-neonPink-rgb) / 0.35),
+        0 0 60px rgb(var(--theme-neonCyan-rgb) / 0.18),
+        inset 0 0 25px rgb(var(--theme-neonPink-rgb) / 0.25);
+      border: 3px solid var(--theme-neonPink);
+      position: relative;
+    }
+
+    .jukebox-arch::before {
+      content: '';
+      position: absolute;
+      inset: 6px;
+      border-radius: 2.1rem 2.1rem 1rem 1rem;
+      border: 2px solid rgb(var(--theme-neonCyan-rgb) / 0.65);
+      box-shadow: 0 0 15px rgb(var(--theme-neonCyan-rgb) / 0.4), inset 0 0 12px rgb(var(--theme-neonCyan-rgb) / 0.25);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .neon-text-pink {
+      text-shadow: 0 0 8px rgb(var(--theme-neonPink-rgb) / 0.8), 0 0 20px rgb(var(--theme-neonPink-rgb) / 0.5);
+    }
+
+    .neon-text-cyan {
+      text-shadow: 0 0 8px rgb(var(--theme-neonCyan-rgb) / 0.8), 0 0 20px rgb(var(--theme-neonCyan-rgb) / 0.5);
+    }
+
+    .neon-text-amber {
+      text-shadow: 0 0 8px rgb(var(--theme-neonAmber-rgb) / 0.8), 0 0 18px rgb(var(--theme-neonAmber-rgb) / 0.45);
+    }
+
+    .vinyl-disc {
+      background:
+        repeating-radial-gradient(
+          circle at center,
+          #111216 0px,
+          #111216 2px,
+          #1c1e26 3px,
+          #111216 4px
+        );
+      box-shadow:
+        0 12px 35px rgba(0, 0, 0, 0.85),
+        0 0 0 3px #232634,
+        inset 0 0 20px rgba(255, 255, 255, 0.08);
+      position: relative;
+    }
+
+    .vinyl-reflection {
+      background: conic-gradient(
+        from 45deg,
+        transparent 0deg,
+        rgba(255, 255, 255, 0.14) 25deg,
+        transparent 55deg,
+        transparent 180deg,
+        rgba(0, 243, 255, 0.12) 205deg,
+        transparent 235deg
+      );
+    }
+
+    @keyframes spinVinyl {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .vinyl-spinning {
+      animation: spinVinyl 3.2s linear infinite;
+    }
+
+    .vinyl-paused {
+      animation-play-state: paused;
+    }
+
+    .tonearm {
+      transform-origin: 24px 24px;
+      transition: transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform: rotate(-28deg);
+    }
+
+    .tonearm.active {
+      transform: rotate(14deg);
+    }
+
+    .keypad-btn {
+      background: linear-gradient(180deg, #272b40 0%, #161826 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 4px 0 #0a0b12, 0 6px 12px rgba(0, 0, 0, 0.6);
+      transition: all 0.12s ease;
+    }
+
+    .keypad-btn:hover {
+      border-color: rgb(var(--theme-neonCyan-rgb) / 0.55);
+    }
+
+    .keypad-btn:active,
+    .keypad-btn.pressed {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #0a0b12, 0 0 15px rgb(var(--theme-neonCyan-rgb) / 0.6);
+      border-color: var(--theme-neonCyan);
+      color: var(--theme-neonCyan);
+    }
+
+    .title-strip {
+      background: linear-gradient(90deg, #fdf6e3 0%, #f5ebd1 100%);
+      color: #1e1b18;
+      border-left: 6px solid var(--theme-neonPink);
+      border-right: 6px solid var(--theme-neonPink);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .title-strip:hover {
+      transform: translateY(-2px) scale(1.01);
+      box-shadow: 0 0 15px rgb(var(--theme-neonAmber-rgb) / 0.55);
+    }
+
+    .title-strip.playing {
+      background: linear-gradient(90deg, #fff3cd 0%, #ffe69c 100%);
+      border-left-color: var(--theme-neonCyan);
+      border-right-color: var(--theme-neonCyan);
+      box-shadow: 0 0 18px rgb(var(--theme-neonCyan-rgb) / 0.65);
+    }
+
+    .feature-card {
+      background: rgb(var(--theme-chassisPanel-rgb) / 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-3px);
+      border-color: rgb(var(--theme-neonCyan-rgb) / 0.45);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 0 20px rgb(var(--theme-neonCyan-rgb) / 0.12);
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f111c;
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #333958;
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--theme-neonPink);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-2 sm:p-4 md:p-6 antialiased selection:bg-neonPink/30 selection:text-white">
+
+  <!-- MAIN PROMOTIONAL CABINET -->
+  <div class="jukebox-arch w-full max-w-6xl bg-chassisDark/95 backdrop-blur-md p-4 sm:p-6 md:p-8 relative">
+
+    <!-- TOP NAVIGATION BAR -->
+    <header class="flex flex-col md:flex-row items-center justify-between gap-4 pb-5 mb-8 border-b border-white/10 relative z-20">
+      <a href="#top" class="flex items-center gap-3 group">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-neonPink to-neonPurple flex items-center justify-center shadow-[0_0_20px_rgba(255,42,133,0.6)] shrink-0">
+          <i class="ph-fill ph-vinyl-record text-2xl text-white animate-spin" style="animation-duration: 8s;"></i>
+        </div>
+        <div>
+          <span class="font-display text-2xl sm:text-3xl font-black tracking-wider text-white neon-text-pink block leading-none">
+            JUKEBOX
+          </span>
+          <span class="text-[11px] font-mono text-slate-400 tracking-wider block mt-1">MUSIC SELECTION SYSTEM</span>
+        </div>
+      </a>
+
+      <nav aria-label="Primary navigation" class="flex flex-wrap items-center justify-center gap-2 sm:gap-4 text-xs font-mono">
+        <a href="#features" class="px-3 py-1.5 rounded-xl text-slate-300 hover:text-neonCyan hover:bg-white/5 transition">FEATURES</a>
+        <a href="#interactive-demo" class="px-3 py-1.5 rounded-xl text-slate-300 hover:text-neonPink hover:bg-white/5 transition">LIVE DEMO</a>
+        <a href="#gallery" class="px-3 py-1.5 rounded-xl text-slate-300 hover:text-neonAmber hover:bg-white/5 transition">GALLERY</a>
+        <a href="#formats" class="px-3 py-1.5 rounded-xl text-slate-300 hover:text-neonCyan hover:bg-white/5 transition">FORMATS</a>
+      </nav>
+
+      <div class="flex flex-wrap items-center justify-center gap-2.5">
+        <span class="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-400/10 border border-amber-400/40 font-display text-[11px] font-bold tracking-wider text-amber-300">
+          <i class="ph-fill ph-sparkle"></i>
+          <span id="promo-slogan">UP TO 2,600 DISCS</span>
+        </span>
+        <a href="./demo" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-neonCyan/50 text-neonCyan font-display text-[11px] font-bold tracking-wider flex items-center gap-1.5 transition">
+          <i class="ph-bold ph-globe text-sm"></i>
+          <span>TRY ON WEB</span>
+        </a>
+        <a href="./Install Jukebox 26.0.exe" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-neonPink to-neonPurple hover:brightness-110 text-white font-display text-[11px] font-bold tracking-wider flex items-center gap-1.5 shadow-[0_0_16px_rgba(255,42,133,0.45)] transition">
+          <i class="ph-fill ph-windows-logo text-sm"></i>
+          <span>WINDOWS</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section id="top" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center pb-10 mb-10 border-b border-white/10 relative z-20">
+      <div class="lg:col-span-6 flex flex-col gap-5">
+        <div class="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-neonCyan/10 border border-neonCyan/40 text-neonCyan font-mono text-xs">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          <span>OFFLINE-FIRST • ZERO SUBSCRIPTIONS • LOCAL &amp; WEB AUDIO</span>
+        </div>
+
+        <h1 class="font-display text-3xl sm:text-4xl md:text-5xl font-black tracking-wide text-white leading-tight">
+          YOUR RETRO-MODERN <span class="text-neonPink neon-text-pink">VINYL</span> <span class="text-neonCyan neon-text-cyan">JUKEBOX</span>
+        </h1>
+
+        <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+          Turn your local music library and web audio streams into an authentic neon-lit jukebox cabinet. Select up to <strong class="text-neonAmber">2,600 discs</strong> by alphanumeric code (<span class="font-mono text-neonCyan">A00–Z99</span>), spin a 33⅓ RPM turntable with a live spectrum visualizer, and share portable <span class="font-mono text-neonPink">JBX</span> playlists and <span class="font-mono text-neonAmber">JBT</span> themes.
+        </p>
+
+        <!-- PRIMARY CTA BUTTONS -->
+        <div class="flex flex-col sm:flex-row gap-3 pt-1">
+          <a href="./Install Jukebox 26.0.exe" target="_blank" rel="noopener noreferrer" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-neonPink to-neonPurple hover:brightness-110 text-white font-display text-xs sm:text-sm font-bold tracking-wider flex items-center justify-center gap-2.5 shadow-[0_0_24px_rgba(255,42,133,0.5)] transition transform active:scale-95">
+            <i class="ph-fill ph-windows-logo text-xl"></i>
+            <span>Download Jukebox for Windows</span>
+          </a>
+
+          <a href="./demo" target="_blank" rel="noopener noreferrer" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-display text-xs sm:text-sm font-bold tracking-wider flex items-center justify-center gap-2.5 shadow-[0_0_24px_rgba(0,243,255,0.4)] transition transform active:scale-95">
+            <i class="ph-bold ph-play-circle text-xl"></i>
+            <span>Try Jukebox on the Web</span>
+          </a>
+        </div>
+
+        <!-- QUICK STATS -->
+        <div class="grid grid-cols-3 gap-2.5 pt-2">
+          <div class="bg-[#080910] border border-white/10 rounded-2xl p-3 text-center">
+            <span class="font-display text-lg sm:text-xl font-black text-neonAmber neon-text-amber block">2,600</span>
+            <span class="text-[11px] font-mono text-slate-400">DISC SLOTS (A00–Z99)</span>
+          </div>
+          <div class="bg-[#080910] border border-white/10 rounded-2xl p-3 text-center">
+            <span class="font-display text-lg sm:text-xl font-black text-neonCyan neon-text-cyan block">8+</span>
+            <span class="text-[11px] font-mono text-slate-400">AUDIO FORMATS</span>
+          </div>
+          <div class="bg-[#080910] border border-white/10 rounded-2xl p-3 text-center">
+            <span class="font-display text-lg sm:text-xl font-black text-neonPink neon-text-pink block">100%</span>
+            <span class="text-[11px] font-mono text-slate-400">LOCAL &amp; PRIVATE</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- HERO VISUAL: SCREENSHOT SLOT + INTERACTIVE TURNTABLE PREVIEW -->
+      <div class="lg:col-span-6">
+        <div class="bg-chassisPanel/90 p-4 sm:p-5 rounded-3xl border border-neonCyan/30 shadow-[0_0_35px_rgba(0,243,255,0.14)]">
+          <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-3">
+            <span class="flex items-center gap-2 text-neonCyan">
+              <i class="ph-fill ph-monitor-play text-base"></i>
+              <span>JUKEBOX CABINET PREVIEW</span>
+            </span>
+            <span class="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-neonAmber">33⅓ RPM • HIGH FIDELITY</span>
+          </div>
+
+          <div class="relative rounded-2xl overflow-hidden bg-[#080910] border border-white/10 aspect-video flex items-center justify-center">
+            <img
+              src="./assets/pictures/jukebox-hero-preview.png"
+              alt="Full Jukebox interface showing the neon-framed cabinet, spinning 33⅓ RPM vinyl turntable, real-time frequency visualizer, alphanumeric keypad, and retro title-strip catalog."
+              class="w-full h-full object-cover relative z-10"
+              onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('flex');"
+            />
+            <div class="hidden flex-col items-center justify-center text-center p-6 w-full h-full bg-gradient-to-b from-[#141625] to-[#080910]">
+              <div class="w-24 h-24 rounded-full vinyl-disc vinyl-spinning flex items-center justify-center mb-3">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-neonPink via-amber-500 to-neonCyan flex items-center justify-center">
+                  <div class="w-3 h-3 rounded-full bg-[#080910]"></div>
+                </div>
+              </div>
+              <p class="font-display text-xs font-bold text-neonCyan tracking-wider">JUKEBOX'S UI SCREENSHOT</p>
+              <p class="text-[11px] font-mono text-slate-400 mt-1">Full Jukebox interface showing the neon-framed cabinet, spinning 33⅓ RPM vinyl turntable, real-time frequency visualizer, alphanumeric keypad, and retro title-strip catalog</p>
+            </div>
+          </div>
+
+          <!-- LIVE THEME PREVIEW SWITCHER -->
+          <div class="mt-4 pt-3.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] font-mono text-slate-400 flex items-center gap-1.5">
+              <i class="ph-fill ph-palette text-neonPink"></i>
+              <span>PREVIEW JBT THEMES LIVE:</span>
+            </span>
+            <div class="flex flex-wrap items-center gap-1.5" id="theme-preview-buttons">
+              <button type="button" data-preset="default" class="theme-preset-btn px-2.5 py-1 rounded-lg bg-neonPink/20 border border-neonPink text-white font-mono text-[11px] font-bold transition">Default Neon</button>
+              <button type="button" data-preset="sunset" class="theme-preset-btn px-2.5 py-1 rounded-lg bg-white/5 border border-white/15 text-slate-300 hover:text-white font-mono text-[11px] transition">Sunset Arcade</button>
+              <button type="button" data-preset="emerald" class="theme-preset-btn px-2.5 py-1 rounded-lg bg-white/5 border border-white/15 text-slate-300 hover:text-white font-mono text-[11px] transition">Cyber Emerald</button>
+              <button type="button" data-preset="gold" class="theme-preset-btn px-2.5 py-1 rounded-lg bg-white/5 border border-white/15 text-slate-300 hover:text-white font-mono text-[11px] transition">Classic Gold</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE DEMO SECTION -->
+    <section id="interactive-demo" class="pb-10 mb-10 border-b border-white/10 relative z-20">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+        <div>
+          <span class="text-[11px] font-mono uppercase tracking-widest text-neonCyan">INTERACTIVE PREVIEW</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-black text-white mt-1">FEEL THE <span class="text-neonAmber neon-text-amber">CODE SELECTOR</span></h2>
+        </div>
+        <p class="text-xs font-mono text-slate-400 max-w-md">
+          Tap a letter and two digits on the keypad —or click any retro title strip— to spin the vinyl and watch the visualizer react.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- MINI TURNTABLE -->
+        <div class="lg:col-span-5 bg-chassisPanel/90 p-5 rounded-3xl border border-white/10 shadow-xl flex flex-col gap-4">
+          <div class="relative w-full aspect-square max-w-[260px] mx-auto bg-gradient-to-b from-[#1a1d2e] to-[#0d0f18] rounded-3xl p-4 border border-white/10 shadow-[inset_0_4px_20px_rgba(0,0,0,0.85)] flex items-center justify-center overflow-hidden">
+            <div id="demo-glow" class="absolute inset-6 rounded-full bg-neonPink/20 blur-2xl transition-colors duration-500"></div>
+
+            <div id="demo-vinyl" class="vinyl-disc vinyl-spinning w-48 h-48 rounded-full flex items-center justify-center relative z-10">
+              <div class="vinyl-reflection absolute inset-0 rounded-full pointer-events-none"></div>
+              <div class="w-20 h-20 rounded-full bg-gradient-to-tr from-neonPink via-amber-500 to-neonCyan p-1 flex items-center justify-center shadow-inner relative">
+                <div class="w-full h-full rounded-full bg-[#131520] flex flex-col items-center justify-center text-center px-1.5 border border-white/20">
+                  <span id="demo-vinyl-code" class="font-display text-xs font-black text-neonCyan tracking-widest">A01</span>
+                  <span id="demo-vinyl-title" class="text-[8px] font-bold text-white uppercase truncate w-full mt-0.5">MIDNIGHT DRIVE</span>
+                  <span class="text-[7px] text-slate-400 font-mono">33⅓ RPM</span>
+                  <div class="w-2.5 h-2.5 rounded-full bg-[#090a10] border border-slate-600 mt-0.5"></div>
+                </div>
+              </div>
+            </div>
+
+            <svg id="demo-tonearm" class="tonearm active absolute top-2 right-2 w-20 h-36 z-20 pointer-events-none drop-shadow-[0_6px_8px_rgba(0,0,0,0.8)]" viewBox="0 0 100 180">
+              <circle cx="24" cy="24" r="16" fill="#2b3044" stroke="#64748b" stroke-width="2" />
+              <circle cx="24" cy="24" r="7" style="fill: var(--theme-neonCyan)" />
+              <path d="M24 24 L24 115 L46 148" fill="none" stroke="#cbd5e1" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+              <rect x="38" y="142" width="16" height="24" rx="3" transform="rotate(-32 46 154)" style="fill: var(--theme-neonPink)" stroke="#ffffff" stroke-width="1.5" />
+            </svg>
+          </div>
+
+          <div class="bg-[#07090f] rounded-2xl p-3.5 border border-neonCyan/30">
+            <div class="flex items-center justify-between text-[11px] font-mono text-neonCyan mb-1">
+              <span class="flex items-center gap-1.5">
+                <span id="demo-status-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                <span id="demo-status-text">NOW PLAYING</span>
+              </span>
+              <span id="demo-source-badge" class="px-2 py-0.5 rounded bg-white/5 text-neonAmber border border-neonAmber/30">LOCAL FILE</span>
+            </div>
+            <h3 id="demo-track-title" class="font-display text-base font-bold text-white truncate">A01 — Midnight Drive</h3>
+            <p id="demo-track-artist" class="text-xs text-slate-400 truncate mt-0.5">The Velvet Echoes • Local file</p>
+
+            <div class="mt-3 h-14 w-full bg-black/70 rounded-xl border border-white/5 overflow-hidden">
+              <canvas id="demo-visualizer" class="w-full h-full block"></canvas>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-center gap-3">
+            <button type="button" id="demo-btn-toggle" class="keypad-btn px-5 py-2.5 rounded-xl font-display text-xs font-bold text-neonPink flex items-center gap-2">
+              <i id="demo-toggle-icon" class="ph-fill ph-pause text-base"></i>
+              <span id="demo-toggle-label">PAUSE DEMO</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- KEYPAD + SAMPLE TITLE STRIPS -->
+        <div class="lg:col-span-7 flex flex-col gap-5">
+          <div class="bg-chassisPanel/90 p-5 rounded-3xl border border-white/10 shadow-xl">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div class="flex flex-col items-center sm:items-start">
+                <span class="text-[11px] font-mono uppercase tracking-widest text-slate-400 mb-1">Code Selector</span>
+                <div class="flex items-center gap-3">
+                  <div id="demo-code-display" class="w-32 h-14 rounded-2xl bg-[#06070c] border-2 border-neonAmber/60 shadow-[inset_0_0_15px_rgba(255,183,3,0.2)] flex items-center justify-center font-display text-3xl font-black text-neonAmber neon-text-amber tracking-widest">
+                    ---
+                  </div>
+                  <p class="text-xs text-slate-400 max-w-[170px] leading-snug">
+                    Try <strong class="text-neonPink">A01</strong>, <strong class="text-neonCyan">B02</strong>, <strong class="text-neonAmber">C03</strong>, or <strong class="text-neonPink">D00</strong>.
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-2 w-full sm:w-auto">
+                <div class="grid grid-cols-4 gap-2">
+                  <button type="button" data-demo-key="A" class="demo-key keypad-btn py-2.5 px-4 rounded-xl font-display font-bold text-base text-neonPink">A</button>
+                  <button type="button" data-demo-key="B" class="demo-key keypad-btn py-2.5 px-4 rounded-xl font-display font-bold text-base text-neonPink">B</button>
+                  <button type="button" data-demo-key="C" class="demo-key keypad-btn py-2.5 px-4 rounded-xl font-display font-bold text-base text-neonPink">C</button>
+                  <button type="button" data-demo-key="D" class="demo-key keypad-btn py-2.5 px-4 rounded-xl font-display font-bold text-base text-neonPink">D</button>
+                </div>
+                <div class="grid grid-cols-5 gap-2">
+                  <button type="button" data-demo-key="0" class="demo-key keypad-btn py-2.5 px-3.5 rounded-xl font-display font-bold text-base text-neonCyan">0</button>
+                  <button type="button" data-demo-key="1" class="demo-key keypad-btn py-2.5 px-3.5 rounded-xl font-display font-bold text-base text-neonCyan">1</button>
+                  <button type="button" data-demo-key="2" class="demo-key keypad-btn py-2.5 px-3.5 rounded-xl font-display font-bold text-base text-neonCyan">2</button>
+                  <button type="button" data-demo-key="3" class="demo-key keypad-btn py-2.5 px-3.5 rounded-xl font-display font-bold text-base text-neonCyan">3</button>
+                  <button type="button" id="demo-clear-code" title="Clear selection" class="keypad-btn py-2.5 px-3 rounded-xl font-mono font-bold text-xs text-rose-400 flex items-center justify-center">
+                    <i class="ph-bold ph-backspace text-lg"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-chassisPanel/90 p-5 rounded-3xl border border-white/10 shadow-xl">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-display text-xs sm:text-sm font-bold tracking-wider text-neonPink flex items-center gap-2">
+                <i class="ph-fill ph-music-notes"></i>
+                <span>SAMPLE TITLE STRIPS</span>
+              </h3>
+              <span class="text-xs font-mono text-slate-400">Click any strip to select</span>
+            </div>
+            <div id="demo-strips" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ALL FEATURES SECTION -->
+    <section id="features" class="pb-10 mb-10 border-b border-white/10 relative z-20">
+      <div class="text-center max-w-2xl mx-auto mb-8">
+        <span class="text-[11px] font-mono uppercase tracking-widest text-neonPink">COMPLETE FEATURE SET</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-black text-white mt-1">BUILT FOR <span class="text-neonCyan neon-text-cyan">MUSIC LOVERS</span></h2>
+        <p class="text-xs sm:text-sm text-slate-400 mt-2">
+          Every detail of Jukebox is crafted to combine classic diner-jukebox charm with modern desktop and browser audio power.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Feature 1 -->
+        <article class="feature-card rounded-3xl p-5 flex flex-col gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-neonPink/15 border border-neonPink/50 flex items-center justify-center text-neonPink">
+            <i class="ph-fill ph-vinyl-record text-2xl"></i>
+          </div>
+          <h3 class="font-display text-base font-bold text-white">33⅓ RPM Turntable &amp; Visualizer</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Watch the vinyl spin with an articulated tonearm and dynamic center label, paired with a 36-bar real-time Web Audio API frequency spectrum, progress scrubber, shuffle mode, and keyboard shortcuts (<span class="font-mono text-neonCyan">Space</span>, <span class="font-mono text-neonCyan">Backspace</span>).
+          </p>
+        </article>
+
+        <!-- Feature 2 -->
+        <article class="feature-card rounded-3xl p-5 flex flex-col gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-neonAmber/15 border border-neonAmber/50 flex items-center justify-center text-neonAmber">
+            <i class="ph-bold ph-grid-four text-2xl"></i>
+          </div>
+          <h3 class="font-display text-base font-bold text-white">2,600-Disc Code Selector</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Every track receives a classic code from <span class="font-mono text-neonAmber">A00</span> to <span class="font-mono text-neonAmber">Z99</span>. Punch in one letter and two digits on the keypad or your keyboard to play immediately or append to the playback queue.
+          </p>
+        </article>
+
+        <!-- Feature 3 -->
+        <article class="feature-card rounded-3xl p-5 flex flex-col gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-neonCyan/15 border border-neonCyan/50 flex items-center justify-center text-neonCyan">
+            <i class="ph-bold ph-folder-open text-2xl"></i>
+          </div>
+          <h3 class="font-display text-base font-bold text-white">Local Files &amp; Web Streams</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Load MP3, WAV, OGG, FLAC, M4A, AAC, WMA, and OPUS files from your device or paste direct web audio URLs. Edit metadata or switch sources anytime, with a built-in Missing File Recovery assistant.
+          </p>
+        </article>
+
+        <!-- Feature 4 -->
+        <article class="feature-card rounded-3xl p-5 flex flex-col gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-neonPurple/20 border border-neonPurple/60 flex items-center justify-center text-neonPink">
+            <i class="ph-bold ph-hand-grabbing text-2xl"></i>
+          </div>
+          <h3 class="font-display text-base font-bold text-white">Global Drag &amp; Drop Reordering</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Drop audio files, <span class="font-mono text-neonCyan">JBX</span> playlists, or <span class="font-mono text-neonPink">JBT</span> themes anywhere in the window. Drag title strips in the catalog to reorder and auto-update codes, or rearrange your playback queue effortlessly.
+          </p>
+        </article>
+
+        <!-- Feature 5 -->
+        <article class="feature-card rounded-3xl p-5 flex flex-col gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-neonAmber/15 border border-neonAmber/50 flex items-center justify-center text-neonAmber">
+            <i class="ph-fill ph-playlist text-2xl"></i>
+          </div>
+          <h3 class="font-display text-base font-bold text-white">Smart Playlists &amp; JBX Export</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Build custom playlists with searchable track checklists, filter your catalog by playlist, and play in sequential or shuffle loop. Export and import portable <span class="font-mono text-neonAmber">JBX</span> files with automatic local file lookup.
+          </p>
+        </article>
+
+        <!-- Feature 6 -->
+        <article class="feature-card rounded-3xl p-5 flex flex-col gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-neonPink/15 border border-neonPink/50 flex items-center justify-center text-neonPink">
+            <i class="ph-fill ph-palette text-2xl"></i>
+          </div>
+          <h3 class="font-display text-base font-bold text-white">Live Theme Editor &amp; JBT Files</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Customize all 8 neon, cabinet, panel, and text color tokens with real-time live preview. Save multiple themes locally and share your creations as portable <span class="font-mono text-neonPink">JBT</span> files.
+          </p>
+        </article>
+
+        <!-- Feature 7 -->
+        <article class="feature-card rounded-3xl p-5 flex flex-col gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-neonCyan/15 border border-neonCyan/50 flex items-center justify-center text-neonCyan">
+            <i class="ph-fill ph-layout text-2xl"></i>
+          </div>
+          <h3 class="font-display text-base font-bold text-white">Adaptive &amp; Reduced UI Mode</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            In vertical or narrow windows, Jukebox switches to a compact no-scroll Reduced Mode with a floating bottom navigation dock and volume popover ...or lock your preferred layout in Settings.
+          </p>
+        </article>
+
+        <!-- Feature 8 -->
+        <article class="feature-card rounded-3xl p-5 flex flex-col gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-neonCyan/15 border border-neonCyan/50 flex items-center justify-center text-neonCyan">
+            <i class="ph-fill ph-translate text-2xl"></i>
+          </div>
+          <h3 class="font-display text-base font-bold text-white">Multi-Language Ready</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Choose your language right from the start or switch it anytime in Settings, the entire interface, including menus and notifications, updates instantly.
+          </p>
+        </article>
+
+        <!-- Feature 9 -->
+        <article class="feature-card rounded-3xl p-5 flex flex-col gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-400/50 flex items-center justify-center text-emerald-400">
+            <i class="ph-bold ph-shield-check text-2xl"></i>
+          </div>
+          <h3 class="font-display text-base font-bold text-white">100% Local &amp; Safe Cleanup</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Your catalog, playlists, and themes are saved right on your device, with no cloud required. Deleting discs or playlists only removes them from Jukebox, your original music files are never touched.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- SCREENSHOT GALLERY SECTION -->
+    <section id="gallery" class="pb-10 mb-10 border-b border-white/10 relative z-20">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+        <div>
+          <span class="text-[11px] font-mono uppercase tracking-widest text-neonAmber">VISUAL SHOWCASE</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-black text-white mt-1">INSIDE THE <span class="text-neonPink neon-text-pink">CABINET</span></h2>
+        </div>
+        <p class="text-xs font-mono text-slate-400">
+          Explore the full desktop cabinet, theme studio, and compact reduced mode.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <!-- Picture 1 -->
+        <figure class="bg-chassisPanel/90 rounded-3xl border border-white/10 p-3.5 flex flex-col gap-3">
+          <div class="relative rounded-2xl overflow-hidden bg-[#080910] border border-white/10 aspect-[16/10] flex items-center justify-center">
+            <img
+              src="./assets/pictures/jukebox-playlists.png"
+              alt="Jukebox Playlists panel displaying saved playlists with disc counts, active playback status, and play, edit, export, and delete action buttons."
+              class="w-full h-full object-cover"
+              onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('flex');"
+            />
+            <div class="hidden flex-col items-center justify-center text-center p-4 w-full h-full">
+              <i class="ph-fill ph-music-notes text-3xl text-neonPink mb-2"></i>
+              <span class="font-display text-[11px] font-bold text-white">CATALOG &amp; PLAYLISTS</span>
+              <span class="text-[10px] font-mono text-slate-400 mt-1">Jukebox Playlists panel displaying saved playlists with disc counts, active playback status, and play, edit, export, and delete action buttons.</span>
+            </div>
+          </div>
+          <figcaption class="px-1">
+            <h3 class="font-display text-sm font-bold text-white">Playlists Panel</h3>
+            <p class="text-xs text-slate-400 mt-1">Build, filter, and loop custom mixes with sequential or shuffle playback and shareable JBX playlist files.</p>
+          </figcaption>
+        </figure>
+
+        <!-- Picture 2 -->
+        <figure class="bg-chassisPanel/90 rounded-3xl border border-white/10 p-3.5 flex flex-col gap-3">
+          <div class="relative rounded-2xl overflow-hidden bg-[#080910] border border-white/10 aspect-[16/10] flex items-center justify-center">
+            <img
+              src="./assets/pictures/jukebox-theme-editor.png"
+              alt="Jukebox Theme Editor modal displaying 8 live color pickers for neon accents, cabinet backgrounds, and JBT theme export and import controls."
+              class="w-full h-full object-cover"
+              onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('flex');"
+            />
+            <div class="hidden flex-col items-center justify-center text-center p-4 w-full h-full">
+              <i class="ph-fill ph-palette text-3xl text-neonCyan mb-2"></i>
+              <span class="font-display text-[11px] font-bold text-white">THEME STUDIO</span>
+              <span class="text-[10px] font-mono text-slate-400 mt-1">Jukebox Theme Editor modal displaying 8 live color pickers for neon accents, cabinet backgrounds, and JBT theme export and import controls.</span>
+            </div>
+          </div>
+          <figcaption class="px-1">
+            <h3 class="font-display text-sm font-bold text-white">Live Theme Customization</h3>
+            <p class="text-xs text-slate-400 mt-1">Tune every neon and chassis color with instant preview and shareable JBT theme files.</p>
+          </figcaption>
+        </figure>
+
+        <!-- Picture 3 -->
+        <figure class="bg-chassisPanel/90 rounded-3xl border border-white/10 p-3.5 flex flex-col gap-3">
+          <div class="relative rounded-2xl overflow-hidden bg-[#080910] border border-white/10 aspect-[16/10] flex items-center justify-center">
+            <img
+              src="./assets/pictures/jukebox-reduced-mode.png"
+              alt="Jukebox Reduced UI mode in a narrow vertical window showing the centered vinyl turntable, transport controls, volume popover, and floating bottom dock."
+              class="w-full h-full object-cover"
+              onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('flex');"
+            />
+            <div class="hidden flex-col items-center justify-center text-center p-4 w-full h-full">
+              <i class="ph-fill ph-layout text-3xl text-neonAmber mb-2"></i>
+              <span class="font-display text-[11px] font-bold text-white">REDUCED UI MODE</span>
+              <span class="text-[10px] font-mono text-slate-400 mt-1">Jukebox Reduced UI mode in a narrow vertical window showing the centered vinyl turntable, transport controls, volume popover, and floating bottom dock.</span>
+            </div>
+          </div>
+          <figcaption class="px-1">
+            <h3 class="font-display text-sm font-bold text-white">Adaptive Reduced Mode</h3>
+            <p class="text-xs text-slate-400 mt-1">Fits tall or side-by-side windows cleanly with zero scroll and quick drawer tabs.</p>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- SUPPORTED FORMATS & ARCHITECTURE -->
+    <section id="formats" class="pb-10 mb-10 border-b border-white/10 relative z-20">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-[#080910] border border-neonCyan/35 rounded-3xl p-5">
+          <div class="flex items-center gap-2.5 mb-2">
+            <i class="ph-fill ph-file-audio text-xl text-neonCyan"></i>
+            <h3 class="font-display text-sm font-bold text-white tracking-wider">SUPPORTED AUDIO</h3>
+          </div>
+          <p class="text-xs text-slate-400 mb-3">Play local files or direct HTTPS audio streams seamlessly.</p>
+          <div class="flex flex-wrap gap-1.5 font-mono text-[11px]">
+            <span class="px-2 py-1 rounded-lg bg-white/5 border border-white/10 text-neonCyan">MP3</span>
+            <span class="px-2 py-1 rounded-lg bg-white/5 border border-white/10 text-neonCyan">WAV</span>
+            <span class="px-2 py-1 rounded-lg bg-white/5 border border-white/10 text-neonCyan">FLAC</span>
+            <span class="px-2 py-1 rounded-lg bg-white/5 border border-white/10 text-neonCyan">OGG</span>
+            <span class="px-2 py-1 rounded-lg bg-white/5 border border-white/10 text-neonCyan">M4A</span>
+            <span class="px-2 py-1 rounded-lg bg-white/5 border border-white/10 text-neonCyan">AAC</span>
+            <span class="px-2 py-1 rounded-lg bg-white/5 border border-white/10 text-neonCyan">WMA</span>
+            <span class="px-2 py-1 rounded-lg bg-white/5 border border-white/10 text-neonCyan">OPUS</span>
+          </div>
+        </div>
+
+        <div class="bg-[#080910] border border-neonPink/35 rounded-3xl p-5">
+          <div class="flex items-center gap-2.5 mb-2">
+            <i class="ph-fill ph-file-code text-xl text-neonPink"></i>
+            <h3 class="font-display text-sm font-bold text-white tracking-wider">PORTABLE PACKAGES</h3>
+          </div>
+          <p class="text-xs text-slate-400 mb-3">Share your setup across devices or with friends via drag-and-drop.</p>
+          <div class="flex flex-col gap-2 font-mono text-xs">
+            <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-white/5 border border-white/10">
+              <span class="text-neonAmber font-bold">JBX</span>
+              <span class="text-slate-300">Portable Jukebox Playlist</span>
+            </div>
+            <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-white/5 border border-white/10">
+              <span class="text-neonPink font-bold">JBT</span>
+              <span class="text-slate-300">Custom Neon Theme Pack</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-[#080910] border border-neonAmber/35 rounded-3xl p-5">
+          <div class="flex items-center gap-2.5 mb-2">
+            <i class="ph-fill ph-keyboard text-xl text-neonAmber"></i>
+            <h3 class="font-display text-sm font-bold text-white tracking-wider">KEYBOARD SHORTCUTS</h3>
+          </div>
+          <p class="text-xs text-slate-400 mb-3">Control playback and disc selection without touching the mouse.</p>
+          <div class="flex flex-col gap-1.5 font-mono text-xs text-slate-300">
+            <div class="flex items-center justify-between">
+              <span>Play / Pause</span>
+              <kbd class="px-2 py-0.5 rounded bg-white/10 border border-white/15 text-neonCyan">Space</kbd>
+            </div>
+            <div class="flex items-center justify-between">
+              <span>Enter Disc Code</span>
+              <kbd class="px-2 py-0.5 rounded bg-white/10 border border-white/15 text-neonPink">A–Z + 0–9</kbd>
+            </div>
+            <div class="flex items-center justify-between">
+              <span>Clear / Close Modal</span>
+              <kbd class="px-2 py-0.5 rounded bg-white/10 border border-white/15 text-neonAmber">Backspace / Esc</kbd>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL CALL TO ACTION -->
+    <section class="bg-chassisPanel/90 rounded-3xl border border-neonPink/40 p-6 sm:p-8 text-center shadow-[0_0_35px_rgba(255,42,133,0.16)] relative z-20">
+      <h2 class="font-display text-2xl sm:text-3xl font-black text-white">
+        READY TO SPIN YOUR <span class="text-neonPink neon-text-pink">COLLECTION</span>?
+      </h2>
+      <p class="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto mt-2 mb-6">
+        Install the native Windows app for local filesystem integration, or launch Jukebox straight in your browser right now.
+      </p>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <a href="./Install Jukebox 26.0.exe" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-gradient-to-r from-neonPink to-neonPurple hover:brightness-110 text-white font-display text-xs sm:text-sm font-bold tracking-wider flex items-center justify-center gap-2.5 shadow-[0_0_24px_rgba(255,42,133,0.5)] transition transform active:scale-95">
+          <i class="ph-fill ph-windows-logo text-xl"></i>
+          <span>Download Jukebox for Windows</span>
+        </a>
+
+        <a href="./demo" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-display text-xs sm:text-sm font-bold tracking-wider flex items-center justify-center gap-2.5 shadow-[0_0_24px_rgba(0,243,255,0.4)] transition transform active:scale-95">
+          <i class="ph-bold ph-play-circle text-xl"></i>
+          <span>Try Jukebox on the Web</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="mt-8 pt-5 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono text-slate-400 relative z-20">
+      <div class="flex items-center gap-2">
+        <i class="ph-fill ph-vinyl-record text-neonPink text-base"></i>
+        <span>JUKEBOX — MUSIC SELECTION SYSTEM</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="./Install Jukebox 26.0.exe" target="_blank" rel="noopener noreferrer" class="hover:text-neonPink transition">Download for Windows</a>
+        <a href="./demo" target="_blank" rel="noopener noreferrer" class="hover:text-neonCyan transition">Web Edition</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // PROMO INTERACTIVE SLOGAN, THEME PRESET SWITCHER & DEMO KEYPAD
+    // =========================================================================
+    const PROMO_SLOGANS = [
+      'FREE PLAY',
+      'UP TO 2,600 DISCS',
+      'HIGH FIDELITY',
+      'DIGITAL SOUND',
+      'ALWAYS PLAYING',
+      'BUILT TO PLAY'
+    ];
+    let sloganIdx = 0;
+    const sloganEl = document.getElementById('promo-slogan');
+    if (sloganEl) {
+      setInterval(() => {
+        sloganIdx = (sloganIdx + 1) % PROMO_SLOGANS.length;
+        sloganEl.textContent = PROMO_SLOGANS[sloganIdx];
+      }, 3200);
+    }
+
+    const THEME_PRESETS = {
+      default: {
+        neonPink: '#ff2a85',
+        neonCyan: '#00f3ff',
+        neonAmber: '#ffb703',
+        neonPurple: '#b5179e',
+        chassisDark: '#0b0c14',
+        chassisPanel: '#141625',
+        bgBase: '#07080d',
+        textPrimary: '#f1f5f9'
+      },
+      sunset: {
+        neonPink: '#ff5e5b',
+        neonCyan: '#ffbe0b',
+        neonAmber: '#fb5607',
+        neonPurple: '#8338ec',
+        chassisDark: '#120b18',
+        chassisPanel: '#1d1226',
+        bgBase: '#09050d',
+        textPrimary: '#fff8f0'
+      },
+      emerald: {
+        neonPink: '#00f5d4',
+        neonCyan: '#00bbf9',
+        neonAmber: '#fee440',
+        neonPurple: '#007f5f',
+        chassisDark: '#071412',
+        chassisPanel: '#0e211e',
+        bgBase: '#040a09',
+        textPrimary: '#ecfdf5'
+      },
+      gold: {
+        neonPink: '#f59e0b',
+        neonCyan: '#fde68a',
+        neonAmber: '#fbbf24',
+        neonPurple: '#b45309',
+        chassisDark: '#14110b',
+        chassisPanel: '#1f1a12',
+        bgBase: '#0a0805',
+        textPrimary: '#fef3c7'
+      }
+    };
+
+    function hexToRgbTriplet(hex) {
+      const clean = hex.replace('#', '');
+      const r = parseInt(clean.slice(0, 2), 16);
+      const g = parseInt(clean.slice(2, 4), 16);
+      const b = parseInt(clean.slice(4, 6), 16);
+      return `${r} ${g} ${b}`;
+    }
+
+    let currentVisualizerColors = {
+      cyan: THEME_PRESETS.default.neonCyan,
+      purple: THEME_PRESETS.default.neonPurple,
+      pink: THEME_PRESETS.default.neonPink
+    };
+
+    function applyPromoTheme(presetKey) {
+      const colors = THEME_PRESETS[presetKey] || THEME_PRESETS.default;
+      Object.entries(colors).forEach(([key, val]) => {
+        document.documentElement.style.setProperty(`--theme-${key}`, val);
+        document.documentElement.style.setProperty(`--theme-${key}-rgb`, hexToRgbTriplet(val));
+      });
+      currentVisualizerColors = {
+        cyan: colors.neonCyan,
+        purple: colors.neonPurple,
+        pink: colors.neonPink
+      };
+
+      document.querySelectorAll('.theme-preset-btn').forEach(btn => {
+        const active = btn.dataset.preset === presetKey;
+        btn.className = active
+          ? 'theme-preset-btn px-2.5 py-1 rounded-lg bg-neonPink/20 border border-neonPink text-white font-mono text-[11px] font-bold transition'
+          : 'theme-preset-btn px-2.5 py-1 rounded-lg bg-white/5 border border-white/15 text-slate-300 hover:text-white font-mono text-[11px] transition';
+      });
+    }
+
+    document.querySelectorAll('.theme-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => applyPromoTheme(btn.dataset.preset));
+    });
+
+    // Interactive Demo Tracks & Keypad
+    const DEMO_TRACKS = [
+      { code: 'A01', title: 'Midnight Drive', artist: 'The Velvet Echoes', source: 'LOCAL FILE', duration: '03:42', color: '#00f3ff' },
+      { code: 'B02', title: 'Neon Boulevard', artist: 'Synthwave Radio', source: 'WEB AUDIO', duration: '04:15', color: '#ff2a85' },
+      { code: 'C03', title: 'Chrome Horizon', artist: 'Analog Dreams', source: 'LOCAL FILE', duration: '03:18', color: '#ffb703' },
+      { code: 'D00', title: 'Starlight Diner', artist: 'Cassette Club', source: 'WEB AUDIO', duration: '05:04', color: '#b5179e' }
+    ];
+
+    let demoState = {
+      activeCode: 'A01',
+      isPlaying: true,
+      letter: '',
+      number: ''
+    };
+
+    const demoStripsEl = document.getElementById('demo-strips');
+    const demoVinylEl = document.getElementById('demo-vinyl');
+    const demoTonearmEl = document.getElementById('demo-tonearm');
+    const demoGlowEl = document.getElementById('demo-glow');
+    const demoVinylCodeEl = document.getElementById('demo-vinyl-code');
+    const demoVinylTitleEl = document.getElementById('demo-vinyl-title');
+    const demoTitleEl = document.getElementById('demo-track-title');
+    const demoArtistEl = document.getElementById('demo-track-artist');
+    const demoSourceBadgeEl = document.getElementById('demo-source-badge');
+    const demoStatusDotEl = document.getElementById('demo-status-dot');
+    const demoStatusTextEl = document.getElementById('demo-status-text');
+    const demoCodeDisplayEl = document.getElementById('demo-code-display');
+    const demoBtnToggle = document.getElementById('demo-btn-toggle');
+    const demoToggleIcon = document.getElementById('demo-toggle-icon');
+    const demoToggleLabel = document.getElementById('demo-toggle-label');
+
+    function renderDemoStrips() {
+      if (!demoStripsEl) return;
+      demoStripsEl.innerHTML = '';
+      DEMO_TRACKS.forEach(track => {
+        const isCurrent = track.code === demoState.activeCode;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `title-strip ${isCurrent ? 'playing' : ''} w-full text-left px-3 py-2.5 rounded-xl flex items-center justify-between gap-2 shadow-md cursor-pointer`;
+        btn.innerHTML = `
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-display font-black text-sm px-2 py-1 rounded-lg bg-[#161826] text-amber-400 shrink-0 tracking-wider">${track.code}</span>
+            <div class="min-w-0">
+              <div class="font-bold text-xs sm:text-sm truncate text-slate-900">${track.title}</div>
+              <div class="text-[11px] text-slate-600 truncate font-medium">${track.artist}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="font-mono text-[11px] font-bold text-slate-700">${track.duration}</span>
+            <span class="w-6 h-6 rounded-full bg-black/10 flex items-center justify-center text-slate-800">
+              <i class="ph-bold ${isCurrent && demoState.isPlaying ? 'ph-speaker-high text-pink-600' : 'ph-play'} text-xs"></i>
+            </span>
+          </div>
+        `;
+        btn.addEventListener('click', () => selectDemoTrack(track.code));
+        demoStripsEl.appendChild(btn);
+      });
+    }
+
+    function updateDemoTurntableUI() {
+      const track = DEMO_TRACKS.find(t => t.code === demoState.activeCode) || DEMO_TRACKS[0];
+      demoVinylCodeEl.textContent = track.code;
+      demoVinylTitleEl.textContent = track.title.toUpperCase();
+      demoTitleEl.textContent = `${track.code} — ${track.title}`;
+      demoArtistEl.textContent = `${track.artist} • ${track.source === 'WEB AUDIO' ? 'External audio' : 'Local file'}`;
+      demoSourceBadgeEl.textContent = track.source;
+      demoGlowEl.style.backgroundColor = `${track.color}33`;
+
+      if (demoState.isPlaying) {
+        demoVinylEl.classList.remove('vinyl-paused');
+        demoTonearmEl.classList.add('active');
+        demoStatusDotEl.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-ping';
+        demoStatusTextEl.textContent = 'NOW PLAYING';
+        demoToggleIcon.className = 'ph-fill ph-pause text-base';
+        demoToggleLabel.textContent = 'PAUSE DEMO';
+      } else {
+        demoVinylEl.classList.add('vinyl-paused');
+        demoTonearmEl.classList.remove('active');
+        demoStatusDotEl.className = 'w-2 h-2 rounded-full bg-amber-400';
+        demoStatusTextEl.textContent = 'PAUSED';
+        demoToggleIcon.className = 'ph-fill ph-play text-base';
+        demoToggleLabel.textContent = 'PLAY DEMO';
+      }
+      renderDemoStrips();
+    }
+
+    function selectDemoTrack(code) {
+      demoState.activeCode = code;
+      demoState.isPlaying = true;
+      updateDemoTurntableUI();
+    }
+
+    function updateDemoCodeDisplay() {
+      const l = demoState.letter || '-';
+      const n = (demoState.number || '').padEnd(2, '-');
+      demoCodeDisplayEl.textContent = `${l}${n}`;
+    }
+
+    document.querySelectorAll('.demo-key').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.demoKey;
+        btn.classList.add('pressed');
+        setTimeout(() => btn.classList.remove('pressed'), 160);
+
+        if (/[A-D]/.test(key)) {
+          demoState.letter = key;
+        } else {
+          demoState.number = demoState.number.length < 2 ? demoState.number + key : key;
+        }
+        updateDemoCodeDisplay();
+
+        if (demoState.letter && demoState.number.length === 2) {
+          const target = `${demoState.letter}${demoState.number}`;
+          const match = DEMO_TRACKS.find(t => t.code === target);
+          setTimeout(() => {
+            if (match) {
+              selectDemoTrack(match.code);
+            } else {
+              demoCodeDisplayEl.textContent = 'ERR';
+            }
+            setTimeout(() => {
+              demoState.letter = '';
+              demoState.number = '';
+              updateDemoCodeDisplay();
+            }, 350);
+          }, 220);
+        }
+      });
+    });
+
+    document.getElementById('demo-clear-code').addEventListener('click', () => {
+      demoState.letter = '';
+      demoState.number = '';
+      updateDemoCodeDisplay();
+    });
+
+    demoBtnToggle.addEventListener('click', () => {
+      demoState.isPlaying = !demoState.isPlaying;
+      updateDemoTurntableUI();
+    });
+
+    // Demo Neon Visualizer
+    const demoCanvas = document.getElementById('demo-visualizer');
+    const demoCtx = demoCanvas.getContext('2d');
+
+    function resizeDemoCanvas() {
+      if (!demoCanvas || !demoCanvas.parentElement) return;
+      const rect = demoCanvas.parentElement.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      demoCanvas.width = rect.width * window.devicePixelRatio;
+      demoCanvas.height = rect.height * window.devicePixelRatio;
+    }
+
+    window.addEventListener('resize', resizeDemoCanvas);
+
+    function drawDemoVisualizer() {
+      requestAnimationFrame(drawDemoVisualizer);
+      const width = demoCanvas.width;
+      const height = demoCanvas.height;
+      if (width === 0 || height === 0) return;
+      demoCtx.clearRect(0, 0, width, height);
+
+      const barCount = 32;
+      const gap = 3 * window.devicePixelRatio;
+      const barWidth = (width - gap * (barCount - 1)) / barCount;
+      const t = performance.now() / (demoState.isPlaying ? 180 : 700);
+
+      for (let i = 0; i < barCount; i++) {
+        const val = demoState.isPlaying
+          ? (0.35 + Math.sin(t + i * 0.55) * 0.3 + Math.cos(t * 1.4 - i * 0.9) * 0.25)
+          : (0.08 + Math.sin(t + i * 0.35) * 0.04);
+        const clamped = Math.max(0.06, Math.min(1, val));
+        const barHeight = Math.max(4 * window.devicePixelRatio, clamped * (height - 6));
+        const x = i * (barWidth + gap);
+        const y = height - barHeight;
+
+        const gradient = demoCtx.createLinearGradient(0, height, 0, 0);
+        gradient.addColorStop(0, currentVisualizerColors.cyan);
+        gradient.addColorStop(0.55, currentVisualizerColors.purple);
+        gradient.addColorStop(1, currentVisualizerColors.pink);
+
+        demoCtx.fillStyle = gradient;
+        demoCtx.beginPath();
+        demoCtx.roundRect(x, y, barWidth, barHeight, 3 * window.devicePixelRatio);
+        demoCtx.fill();
+      }
+    }
+
+    window.addEventListener('load', () => {
+      updateDemoTurntableUI();
+      resizeDemoCanvas();
+      drawDemoVisualizer();
+    });
+  </script>
+</body>
+</html>
