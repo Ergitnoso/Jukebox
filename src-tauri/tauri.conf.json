@@ -1,0 +1,27 @@
+{
+  "$schema": "https://tauri.app",
+  "productName": "Jukebox Labs",
+  "version": "26.1.0-build.1",
+  "identifier": "github.io.jukebox.labs",
+  "build": {
+    "frontendDist": "../web"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "Jukebox Labs",
+        "width": 1050,
+        "height": 700,
+        "dragDropEnabled": false
+      }
+    ]
+  },
+  "bundle": {
+    "active": true,
+    "targets": "nsis",
+    "icon": [
+      "icons/icon-labs.ico"
+    ]
+  }
+}

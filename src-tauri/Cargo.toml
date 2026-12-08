@@ -1,0 +1,12 @@
+[package]
+name = "jukebox-labs"
+version = "26.1.0-build.1"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-fs = "2"
