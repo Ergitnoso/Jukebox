@@ -1,6 +1,6 @@
 [package]
 name = "jukebox-labs"
-version = "26.1.0-build.2"
+version = "26.1.0-build.3"
 edition = "2021"
 
 [build-dependencies]
