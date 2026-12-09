@@ -1,8 +1,8 @@
 {
   "$schema": "https://tauri.app",
   "productName": "Jukebox Labs",
-  "version": "26.1.0-build.1",
-  "identifier": "github.io.jukebox.labs",
+  "version": "26.1.0-build.2",
+  "identifier": "io.github.jukebox.labs",
   "build": {
     "frontendDist": "../web"
   },
