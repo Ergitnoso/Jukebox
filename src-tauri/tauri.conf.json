@@ -1,7 +1,7 @@
 {
   "$schema": "https://tauri.app",
   "productName": "Jukebox Labs",
-  "version": "26.1.0-build.3",
+  "version": "26.1.0-build.4",
   "identifier": "io.github.jukebox.labs",
   "build": {
     "frontendDist": "../web"
@@ -20,8 +20,17 @@
   "bundle": {
     "active": true,
     "targets": "nsis",
+    "createUpdaterArtifacts": true,
     "icon": [
       "icons/labs.ico"
     ]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDNGMERENjYwODMzQUUzQzQKUldURTR6cURZTllOUHc5TFA4a1VweGF4dldHQVZnTzhrMk1jRW9WS05sL3IxNkFzcXErUVZabmgK",
+      "endpoints": [
+        "https://github.com/Ergitnoso/Jukebox/releases/latest/download/latest.json"
+      ]
+    }
   }
 }

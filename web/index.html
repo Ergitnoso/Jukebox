@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    window.APP_BRANCH = "labs"; // "stable" / "labs"
+  </script>
   <title>Jukebox</title>
   <!-- Tailwind CSS -->
   <script src="./assets/js/tailwindcss.js"></script>
@@ -7151,6 +7154,202 @@
       await restoreSavedHistory();
       renderCatalog();
     });
+  </script>
+  <!-- MODAL DE AUTO-ACTUALIZACIÓN -->
+  <div id="app-update-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
+    <div class="w-full max-w-md bg-[#111322] border-2 border-neonCyan/60 rounded-3xl p-5 sm:p-6 shadow-[0_0_45px_rgba(0,243,255,0.25)] relative select-text max-h-[90vh] flex flex-col">
+      <div class="flex items-start justify-between gap-3 pb-3.5 mb-4 border-b border-white/10">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-neonCyan/20 border border-neonCyan/50 flex items-center justify-center text-neonCyan shrink-0">
+            <i class="ph-fill ph-arrow-circle-up text-2xl"></i>
+          </div>
+          <div class="min-w-0">
+            <h2 class="font-display text-base sm:text-lg font-black text-white tracking-wider truncate" data-i18n="modal.update.title">
+              UPDATE AVAILABLE
+            </h2>
+            <p class="text-[11px] font-mono text-slate-400 mt-0.5 flex items-center gap-1.5 flex-wrap">
+              <span id="update-current-version" class="text-slate-400"></span>
+              <span class="text-slate-600">&rarr;</span>
+              <span id="update-new-version" class="text-neonCyan font-bold"></span>
+            </p>
+          </div>
+        </div>
+        <button id="btn-close-update-modal" type="button" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 flex items-center justify-center transition shrink-0" title="Close" data-i18n-title="common.close">
+          <i class="ph-bold ph-x text-lg"></i>
+        </button>
+      </div>
+
+      <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-2" data-i18n="modal.update.patchNotes">
+        Patch Notes
+      </div>
+      <div id="update-patch-notes" class="bg-[#080910] border border-white/10 rounded-2xl p-3.5 text-xs text-slate-300 leading-relaxed overflow-y-auto max-h-56 mb-4 space-y-1.5"></div>
+
+      <div id="update-progress-wrap" class="hidden mb-4">
+        <div class="flex items-center justify-between text-[11px] font-mono text-slate-300 mb-1.5">
+          <span id="update-progress-label" data-i18n="modal.update.downloading">Downloading update...</span>
+          <span id="update-progress-pct" class="text-neonCyan font-bold">0%</span>
+        </div>
+        <div class="w-full h-2 bg-[#080910] border border-white/10 rounded-full overflow-hidden">
+          <div id="update-progress-bar" class="h-full bg-gradient-to-r from-neonCyan to-neonPink transition-all duration-150" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <p id="update-error-msg" class="hidden text-[11px] font-mono text-rose-400 mb-3"></p>
+
+      <div class="flex items-center gap-2.5 pt-1">
+        <button id="btn-later-update" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 font-display text-xs font-bold tracking-wider transition" data-i18n="modal.update.laterBtn">
+          LATER
+        </button>
+        <button id="btn-install-update" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-display text-xs font-bold tracking-wider shadow-[0_0_18px_rgba(0,243,255,0.4)] transition disabled:opacity-50 disabled:cursor-not-allowed" data-i18n="modal.update.installBtn">
+          UPDATE NOW
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function renderBasicMarkdown(md) {
+        if (!md || !md.trim()) {
+          return '<p class="text-slate-500 italic" data-i18n="modal.update.noReleaseNotes">' + escapeHtml(t('modal.update.noReleaseNotes', 'No release notes provided.')) + '</p>';
+        }
+        const lines = md.replace(/\r\n/g, '\n').split('\n');
+        let html = '';
+        let inList = false;
+
+        for (const rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line) {
+            if (inList) { html += '</ul>'; inList = false; }
+            continue;
+          }
+          const inline = escapeHtml(line)
+            .replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-white/10 text-neonCyan font-mono text-[11px]">$1</code>')
+            .replace(/\*\*([^*]+)\*\*/g, '<strong class="text-white font-semibold">$1</strong>');
+
+          if (/^#{1,3}\s+/.test(line)) {
+            if (inList) { html += '</ul>'; inList = false; }
+            const title = inline.replace(/^#{1,3}\s+/, '');
+            html += '<p class="font-display text-xs font-bold text-neonCyan tracking-wide pt-1">' + title + '</p>';
+          } else if (/^[-*]\s+/.test(line)) {
+            if (!inList) { html += '<ul class="list-disc pl-4 space-y-1">'; inList = true; }
+            html += '<li>' + inline.replace(/^[-*]\s+/, '') + '</li>';
+          } else {
+            if (inList) { html += '</ul>'; inList = false; }
+            html += '<p>' + inline + '</p>';
+          }
+        }
+        if (inList) html += '</ul>';
+        return html;
+      }
+
+      function showUpdateModal(info) {
+        const modal = document.getElementById('app-update-modal');
+        const curEl = document.getElementById('update-current-version');
+        const newEl = document.getElementById('update-new-version');
+        const notesEl = document.getElementById('update-patch-notes');
+        const btnLater = document.getElementById('btn-later-update');
+        const btnClose = document.getElementById('btn-close-update-modal');
+        const btnInstall = document.getElementById('btn-install-update');
+        const progressWrap = document.getElementById('update-progress-wrap');
+        const progressBar = document.getElementById('update-progress-bar');
+        const progressPct = document.getElementById('update-progress-pct');
+        const progressLabel = document.getElementById('update-progress-label');
+        const errorMsg = document.getElementById('update-error-msg');
+
+        if (!modal) return;
+
+        curEl.textContent = 'v' + info.currentVersion;
+        newEl.textContent = 'v' + info.version;
+        notesEl.innerHTML = renderBasicMarkdown(info.notes);
+
+        const closeModal = () => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        };
+
+        btnLater.onclick = closeModal;
+        btnClose.onclick = closeModal;
+
+        btnInstall.onclick = async () => {
+          const tauri = window.__TAURI__;
+          if (!tauri || !tauri.core) return;
+
+          btnInstall.disabled = true;
+          btnLater.disabled = true;
+          errorMsg.classList.add('hidden');
+          progressWrap.classList.remove('hidden');
+          progressLabel.textContent = t('modal.update.downloading', 'Downloading update...');
+          progressPct.textContent = '0%';
+          progressBar.style.width = '0%';
+
+          let unlisten = null;
+          try {
+            if (tauri.event && typeof tauri.event.listen === 'function') {
+              unlisten = await tauri.event.listen('updater-progress', (ev) => {
+                const payload = ev && ev.payload;
+                if (!payload) return;
+                if (payload.event === 'progress') {
+                  if (payload.total && payload.total > 0) {
+                    const pct = Math.min(100, Math.round((payload.downloaded / payload.total) * 100));
+                    progressPct.textContent = pct + '%';
+                    progressBar.style.width = pct + '%';
+                  } else {
+                    const mb = (payload.downloaded / (1024 * 1024)).toFixed(1);
+                    progressPct.textContent = mb + ' MB';
+                  }
+                } else if (payload.event === 'finished') {
+                  progressLabel.textContent = t('modal.update.installing', 'Installing & restarting...');
+                  progressPct.textContent = '100%';
+                  progressBar.style.width = '100%';
+                }
+              });
+            }
+
+            await tauri.core.invoke('install_update');
+          } catch (err) {
+            progressWrap.classList.add('hidden');
+            errorMsg.textContent = t('modal.update.error', 'Could not complete the update. Please try again later.');
+            errorMsg.classList.remove('hidden');
+            btnInstall.disabled = false;
+            btnLater.disabled = false;
+          } finally {
+            if (typeof unlisten === 'function') unlisten();
+          }
+        };
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      async function silentCheckForUpdates() {
+        try {
+          const tauri = window.__TAURI__;
+          if (!tauri || !tauri.core || typeof tauri.core.invoke !== 'function') return;
+
+          const branch = typeof window.APP_BRANCH === 'string' ? window.APP_BRANCH : 'labs';
+          const info = await tauri.core.invoke('check_for_update', { branch });
+          if (info && info.version) {
+            showUpdateModal(info);
+          }
+        } catch (_) {
+          // Modo offline o fallo de red: abortar en silencio sin bloquear ni mostrar errores
+        }
+      }
+
+      window.addEventListener('load', () => {
+        setTimeout(silentCheckForUpdates, 1500);
+      });
+    })();
   </script>
 </body>
 </html>
