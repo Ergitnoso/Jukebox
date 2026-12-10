@@ -1,0 +1,2 @@
+## Jukebox 26.1-rc.1
+Jukebox 26.1-rc.1 is here as our first release candidate before launch! There are no changes since 26.1-build.4, and if everything goes as planned, Jukebox 26.1 drops tomorrow—so spin up your favorite discs and get ready for the full release!

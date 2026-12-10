@@ -24,7 +24,6 @@ jobs:
           $conf = Get-Content -Raw "src-tauri/tauri.conf.json" | ConvertFrom-Json
           $fullVersion = $conf.version
 
-          # Separar pre-release si existe (ej. 26.1.0-build.4 -> core: 26.1.0, pre: build.4)
           $parts = $fullVersion -split '-', 2
           $core = $parts[0]
           $pre = if ($parts.Length -gt 1) { "-" + $parts[1] } else { "" }
@@ -37,12 +36,20 @@ jobs:
           }
 
           $shortVersion = "$shortCore$pre"
-          $tagName = "v$shortVersion"
+          $tagName = "$shortVersion"
 
           $isLabs = ("${{ github.ref_name }}" -eq "labs") -or ($pre -ne "")
           $isPrerelease = if ($isLabs) { "true" } else { "false" }
           $manifestName = if ($isLabs) { "latest-labs.json" } else { "latest.json" }
-          $releaseTitle = if ($isLabs) { "Jukebox Labs $shortVersion" } else { "Jukebox $shortVersion" }
+          $releaseTitle = $shortVersion
+
+          $releaseNotes = ""
+          if (Test-Path "RELEASE_NOTES.md") {
+            $rawNotes = Get-Content -Raw -Encoding utf8 "RELEASE_NOTES.md"
+            if ($null -ne $rawNotes) {
+              $releaseNotes = $rawNotes.Trim()
+            }
+          }
 
           "full_version=$fullVersion" >> $env:GITHUB_OUTPUT
           "short_version=$shortVersion" >> $env:GITHUB_OUTPUT
@@ -50,6 +57,11 @@ jobs:
           "is_prerelease=$isPrerelease" >> $env:GITHUB_OUTPUT
           "manifest_name=$manifestName" >> $env:GITHUB_OUTPUT
           "release_title=$releaseTitle" >> $env:GITHUB_OUTPUT
+
+          $delimiter = [guid]::NewGuid().ToString()
+          "release_body<<$delimiter" >> $env:GITHUB_OUTPUT
+          $releaseNotes >> $env:GITHUB_OUTPUT
+          "$delimiter" >> $env:GITHUB_OUTPUT
 
       - name: Build & Release with Tauri
         uses: tauri-apps/tauri-action@v0
@@ -61,6 +73,7 @@ jobs:
           projectPath: .
           tagName: ${{ steps.meta.outputs.tag_name }}
           releaseName: ${{ steps.meta.outputs.release_title }}
+          releaseBody: ${{ steps.meta.outputs.release_body }}
           releaseDraft: false
           prerelease: ${{ steps.meta.outputs.is_prerelease == 'true' }}
           includeUpdaterJson: false
@@ -80,7 +93,6 @@ jobs:
           }
           $signature = (Get-Content -Raw $sigFile.FullName).Trim()
 
-          # Obtener la URL exacta del .exe subido en la release (evita discrepancias de espacios/puntos)
           $releaseJson = gh release view $tag --json assets,body | ConvertFrom-Json
           $exeAsset = $releaseJson.assets | Where-Object { $_.name -like "*.exe" } | Select-Object -First 1
           if (-not $exeAsset) {
