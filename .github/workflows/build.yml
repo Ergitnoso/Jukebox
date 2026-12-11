@@ -3,7 +3,10 @@ name: Build Jukebox for Windows
 on:
   workflow_dispatch:
   push:
-    branches: [ main, master ]
+    branches: [ master, labs ]
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -14,12 +17,102 @@ jobs:
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Build with Tauri
+      - name: Resolve version, tag and channel
+        id: meta
+        shell: pwsh
+        run: |
+          $conf = Get-Content -Raw "src-tauri/tauri.conf.json" | ConvertFrom-Json
+          $fullVersion = $conf.version
+
+          $parts = $fullVersion -split '-', 2
+          $core = $parts[0]
+          $pre = if ($parts.Length -gt 1) { "-" + $parts[1] } else { "" }
+
+          $nums = $core -split '\.'
+          if ($nums.Length -eq 3 -and $nums[2] -eq "0") {
+            $shortCore = "$($nums[0]).$($nums[1])"
+          } else {
+            $shortCore = $core
+          }
+
+          $shortVersion = "$shortCore$pre"
+          $tagName = "$shortVersion"
+
+          $isLabs = ("${{ github.ref_name }}" -eq "labs") -or ($pre -ne "")
+          $isPrerelease = if ($isLabs) { "true" } else { "false" }
+          $manifestName = if ($isLabs) { "latest-labs.json" } else { "latest.json" }
+          $releaseTitle = $shortVersion
+
+          $releaseNotes = ""
+          if (Test-Path "RELEASE_NOTES.md") {
+            $rawNotes = Get-Content -Raw -Encoding utf8 "RELEASE_NOTES.md"
+            if ($null -ne $rawNotes) {
+              $releaseNotes = $rawNotes.Trim()
+            }
+          }
+
+          "full_version=$fullVersion" >> $env:GITHUB_OUTPUT
+          "short_version=$shortVersion" >> $env:GITHUB_OUTPUT
+          "tag_name=$tagName" >> $env:GITHUB_OUTPUT
+          "is_prerelease=$isPrerelease" >> $env:GITHUB_OUTPUT
+          "manifest_name=$manifestName" >> $env:GITHUB_OUTPUT
+          "release_title=$releaseTitle" >> $env:GITHUB_OUTPUT
+
+          $delimiter = [guid]::NewGuid().ToString()
+          "release_body<<$delimiter" >> $env:GITHUB_OUTPUT
+          $releaseNotes >> $env:GITHUB_OUTPUT
+          "$delimiter" >> $env:GITHUB_OUTPUT
+
+      - name: Build & Release with Tauri
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           projectPath: .
+          tagName: ${{ steps.meta.outputs.tag_name }}
+          releaseName: ${{ steps.meta.outputs.release_title }}
+          releaseBody: ${{ steps.meta.outputs.release_body }}
+          releaseDraft: false
+          prerelease: ${{ steps.meta.outputs.is_prerelease == 'true' }}
+          includeUpdaterJson: false
+
+      - name: Generate and upload updater manifest
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "${{ steps.meta.outputs.tag_name }}"
+          $fullVersion = "${{ steps.meta.outputs.full_version }}"
+          $manifestName = "${{ steps.meta.outputs.manifest_name }}"
+
+          $sigFile = Get-ChildItem "src-tauri/target/release/bundle/nsis/*.exe.sig" | Select-Object -First 1
+          if (-not $sigFile) {
+            throw "Signature file .sig not found in src-tauri/target/release/bundle/nsis/"
+          }
+          $signature = (Get-Content -Raw $sigFile.FullName).Trim()
+
+          $releaseJson = gh release view $tag --json assets,body | ConvertFrom-Json
+          $exeAsset = $releaseJson.assets | Where-Object { $_.name -like "*.exe" } | Select-Object -First 1
+          if (-not $exeAsset) {
+            throw "Installer .exe not found in release $tag"
+          }
+
+          $manifest = [ordered]@{
+            version   = $fullVersion
+            notes     = if ($releaseJson.body) { $releaseJson.body } else { "Release $tag" }
+            pub_date  = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+            platforms = [ordered]@{
+              "windows-x86_64" = [ordered]@{
+                signature = $signature
+                url       = $exeAsset.url
+              }
+            }
+          }
+
+          $manifest | ConvertTo-Json -Depth 4 | Set-Content -Path $manifestName -Encoding utf8
+          gh release upload $tag $manifestName --clobber
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4

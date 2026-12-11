@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    window.APP_BRANCH = "stable"; // "stable" / "labs"
+  </script>
   <title>Jukebox</title>
   <!-- Tailwind CSS -->
   <script src="./assets/js/tailwindcss.js"></script>
@@ -161,6 +164,11 @@
       box-shadow: 0 1px 0 #0a0b12, 0 0 15px rgb(var(--theme-neonPink-rgb) / 0.6);
       border-color: var(--theme-neonPink);
       color: var(--theme-neonPink);
+    }
+    .keypad-btn.reduced-nav-purple:active, .keypad-btn.reduced-nav-purple.pressed {
+      box-shadow: 0 1px 0 #0a0b12, 0 0 15px rgb(var(--theme-neonPurple-rgb) / 0.6);
+      border-color: var(--theme-neonPurple);
+      color: var(--theme-neonPurple);
     }
     .keypad-btn.reduced-nav-amber:active, .keypad-btn.reduced-nav-amber.pressed {
       box-shadow: 0 1px 0 #0a0b12, 0 0 15px rgb(var(--theme-neonAmber-rgb) / 0.6);
@@ -444,13 +452,15 @@
 
     body.reduced-mode.has-reduced-drawer #catalog-panel,
     body.reduced-mode.has-reduced-drawer #playlists-panel,
-    body.reduced-mode.has-reduced-drawer #queue-panel {
+    body.reduced-mode.has-reduced-drawer #queue-panel,
+    body.reduced-mode.has-reduced-drawer #history-panel {
       display: none;
     }
 
     body.reduced-mode.reduced-tab-catalog #catalog-panel,
     body.reduced-mode.reduced-tab-playlists #playlists-panel,
-    body.reduced-mode.reduced-tab-queue #queue-panel {
+    body.reduced-mode.reduced-tab-queue #queue-panel,
+    body.reduced-mode.reduced-tab-history #history-panel {
       display: flex;
       flex-direction: column;
       flex: 1;
@@ -467,7 +477,8 @@
 
     body.reduced-mode.reduced-tab-catalog #catalog-grid,
     body.reduced-mode.reduced-tab-playlists #playlists-list,
-    body.reduced-mode.reduced-tab-queue #queue-list {
+    body.reduced-mode.reduced-tab-queue #queue-list,
+    body.reduced-mode.reduced-tab-history #history-list {
       max-height: none;
       flex: 1;
       min-height: 0;
@@ -624,6 +635,19 @@
           </button>
         </div>
 
+        <div class="bg-[#080910] border border-white/10 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-sm font-bold text-white flex items-center gap-2">
+              <i class="ph-fill ph-clock-counter-clockwise text-neonAmber"></i>
+              <span data-i18n="settings.deleteHistory.title">Delete playback history</span>
+            </p>
+            <p id="settings-history-count-label" class="text-[11px] font-mono text-slate-400 mt-0.5">0 recorded plays</p>
+          </div>
+          <button id="btn-settings-delete-all-history" type="button" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-600 disabled:opacity-40 disabled:pointer-events-none border border-rose-500/50 text-rose-300 hover:text-white font-display text-[11px] font-bold tracking-wider shrink-0 transition" data-i18n="common.deleteUpper">
+            DELETE
+          </button>
+        </div>
+
         <!-- SECCIÓN EXPERIMENTAL: SELECTOR DE MODO DE INTERFAZ -->
         <div class="bg-amber-500/10 border border-amber-400/50 rounded-2xl p-3.5 shadow-[0_0_20px_rgba(255,183,3,0.12)]">
           <div class="flex items-center justify-between gap-2 mb-1">
@@ -664,6 +688,22 @@
               </div>
             </label>
           </div>
+        </div>
+
+        <!-- SECCIÓN PELIGRO: ELIMINAR TODOS LOS DATOS DE LA APP -->
+        <div class="bg-rose-950/65 border border-rose-500/75 rounded-2xl p-3.5 shadow-[0_0_20px_rgba(244,63,94,0.22)] flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-sm font-bold text-rose-100 flex items-center gap-2">
+              <i class="ph-fill ph-warning-octagon text-rose-400"></i>
+              <span data-i18n="settings.resetAllData.title">Delete ALL app data</span>
+            </p>
+            <p class="text-[11px] font-mono text-rose-200/80 mt-0.5" data-i18n="settings.resetAllData.desc">
+              Deletes discs, playlists, history, themes, and settings
+            </p>
+          </div>
+          <button id="btn-settings-reset-all-data" type="button" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 border border-rose-400/70 text-white font-display text-[11px] font-bold tracking-wider shrink-0 shadow-[0_0_15px_rgba(244,63,94,0.4)] transition" data-i18n="settings.resetAllData.button">
+            DELETE ALL
+          </button>
         </div>
       </div>
 
@@ -892,6 +932,94 @@
 
         <button id="btn-cancel-delete-all-playlists" type="button" class="w-full py-2 px-4 rounded-xl bg-transparent hover:bg-white/5 text-slate-400 hover:text-white font-mono text-xs transition" data-i18n="common.cancel">
           Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE CONFIRMACIÓN: ELIMINAR HISTORIAL DE REPRODUCCIONES -->
+  <div id="delete-all-history-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
+    <div class="w-full max-w-md bg-[#111322] border-2 border-rose-500/70 rounded-3xl p-5 sm:p-6 shadow-[0_0_45px_rgba(244,63,94,0.28)] relative select-text">
+      <div class="flex items-start justify-between gap-3 pb-3.5 mb-4 border-b border-white/10">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-rose-500/20 border border-rose-500/50 flex items-center justify-center text-rose-400 shrink-0">
+            <i class="ph-fill ph-clock-counter-clockwise text-2xl"></i>
+          </div>
+          <div>
+            <h2 class="font-display text-base sm:text-lg font-black text-rose-400 tracking-wider" data-i18n="modal.deleteAllHistory.title">DELETE PLAYBACK HISTORY</h2>
+            <p class="text-[11px] font-mono text-slate-400 mt-0.5" data-i18n="modal.deleteAllHistory.subtitle">Confirm history clearing</p>
+          </div>
+        </div>
+        <button id="btn-close-delete-all-history" type="button" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 flex items-center justify-center transition shrink-0" title="Close" data-i18n-title="common.close">
+          <i class="ph-bold ph-x text-lg"></i>
+        </button>
+      </div>
+
+      <div class="bg-[#080910] border border-white/10 rounded-2xl p-3.5 mb-3.5 flex items-center gap-3">
+        <span id="delete-all-history-badge" class="font-display font-black text-sm px-2.5 py-1.5 rounded-xl bg-[#161826] border border-amber-400/30 text-amber-400 shrink-0 tracking-wider">0</span>
+        <div class="min-w-0">
+          <p id="delete-all-history-summary" class="text-sm font-bold text-white truncate">0 recorded plays will be deleted</p>
+        </div>
+      </div>
+
+      <p class="text-xs text-slate-300 leading-relaxed mb-5" data-i18n="modal.deleteAllHistory.confirmText">
+        Are you sure you want to delete the entire playback history? This action cannot be undone.
+      </p>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="btn-cancel-delete-all-history" type="button" class="py-2.5 px-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-slate-200 font-display text-xs font-bold tracking-wider transition" data-i18n="common.cancelUpper">
+          CANCEL
+        </button>
+        <button id="btn-confirm-delete-all-history" type="button" class="py-2.5 px-4 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 hover:brightness-110 text-white font-display text-xs font-bold tracking-wider flex items-center justify-center gap-2 shadow-[0_0_18px_rgba(244,63,94,0.45)] transition">
+          <i class="ph-bold ph-trash text-base"></i>
+          <span data-i18n="common.deleteUpper">DELETE</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE CONFIRMACIÓN: ELIMINAR TODOS LOS DATOS DE LA APP -->
+  <div id="reset-all-data-modal" class="fixed inset-0 z-[58] hidden items-center justify-center p-4 bg-black/90 backdrop-blur-md">
+    <div class="w-full max-w-md bg-[#111322] border-2 border-rose-500 rounded-3xl p-5 sm:p-6 shadow-[0_0_55px_rgba(244,63,94,0.4)] relative select-text">
+      <div class="flex items-start justify-between gap-3 pb-3.5 mb-4 border-b border-white/10">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-rose-500/25 border border-rose-500/70 flex items-center justify-center text-rose-400 shrink-0">
+            <i class="ph-fill ph-warning-octagon text-2xl"></i>
+          </div>
+          <div>
+            <h2 class="font-display text-base sm:text-lg font-black text-rose-400 tracking-wider" data-i18n="modal.resetAllData.title">DELETE ALL APP DATA</h2>
+            <p class="text-[11px] font-mono text-slate-400 mt-0.5" data-i18n="modal.resetAllData.subtitle">Full Jukebox reset</p>
+          </div>
+        </div>
+        <button id="btn-close-reset-all-data" type="button" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 flex items-center justify-center transition shrink-0" title="Close" data-i18n-title="common.close">
+          <i class="ph-bold ph-x text-lg"></i>
+        </button>
+      </div>
+
+      <div class="bg-rose-950/50 border border-rose-500/50 rounded-2xl p-3.5 mb-3.5 flex items-start gap-2.5 text-xs text-rose-100 leading-relaxed">
+        <i class="ph-fill ph-warning text-rose-400 text-lg shrink-0 mt-0.5"></i>
+        <div>
+          <p class="font-semibold text-white mb-1" data-i18n="modal.resetAllData.confirmQuestion">Are you sure you want to erase all app data?</p>
+          <p class="text-rose-200/90" data-i18n="modal.resetAllData.warningText">
+            All discs, playlists, playback history, custom themes, and settings saved in Jukebox will be permanently deleted, and the app will reload.
+          </p>
+        </div>
+      </div>
+
+      <div class="bg-cyan-950/30 border border-neonCyan/30 rounded-2xl p-3 mb-5 flex items-start gap-2.5 text-xs text-slate-300 leading-relaxed">
+        <i class="ph-fill ph-info text-neonCyan text-lg shrink-0 mt-0.5"></i>
+        <p class="text-slate-300" data-i18n-html="common.localFilesOnlyNoteHtml">
+          Discs loaded from local files are removed <span class="text-neonCyan font-semibold">only from Jukebox</span>, <span class="text-amber-300 font-semibold">not from your device</span>.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="btn-cancel-reset-all-data" type="button" class="py-2.5 px-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-slate-200 font-display text-xs font-bold tracking-wider transition" data-i18n="common.cancelUpper">
+          CANCEL
+        </button>
+        <button id="btn-confirm-reset-all-data" type="button" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 hover:brightness-110 text-white font-display text-[11px] font-bold tracking-wider flex items-center justify-center gap-1.5 shadow-[0_0_20px_rgba(244,63,94,0.55)] transition">
+          <i class="ph-bold ph-arrows-clockwise text-base shrink-0"></i>
+          <span data-i18n="modal.resetAllData.confirmBtn">ERASE EVERYTHING AND RELOAD</span>
         </button>
       </div>
     </div>
@@ -1523,6 +1651,10 @@
               <button type="button" data-filter="all" class="filter-btn px-2.5 py-1.5 rounded-lg font-mono text-[11px] font-bold bg-neonCyan text-slate-950 transition whitespace-nowrap" data-i18n="catalog.filterAll">
                 All
               </button>
+              <button type="button" data-filter="favorites" class="filter-btn px-2.5 py-1.5 rounded-lg font-mono text-[11px] font-bold text-slate-400 hover:text-white transition whitespace-nowrap flex items-center gap-1">
+                <i class="ph-fill ph-heart text-rose-400 text-xs"></i>
+                <span data-i18n="catalog.filterFavorites">Favorites</span>
+              </button>
               <button type="button" data-filter="local" class="filter-btn px-2.5 py-1.5 rounded-lg font-mono text-[11px] font-bold text-slate-400 hover:text-white transition whitespace-nowrap" data-i18n="catalog.filterLocal">
                 Local
               </button>
@@ -1570,6 +1702,45 @@
             <span class="text-xs text-slate-500 italic" data-i18n="queue.empty">No songs waiting. Select a code to add to the queue.</span>
           </div>
         </div>
+
+        <div id="history-panel" class="bg-chassisPanel/90 p-4 sm:p-5 rounded-3xl border border-white/10 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div class="flex items-center gap-2">
+              <h3 class="font-display text-xs sm:text-sm font-bold tracking-wider text-neonPurple flex items-center gap-2">
+                <i class="ph-bold ph-clock-counter-clockwise"></i>
+                <span data-i18n="history.title">PLAYBACK HISTORY</span>
+              </h3>
+              <span id="history-count" class="text-[11px] font-mono text-slate-400">0 plays</span>
+            </div>
+            <button id="btn-clear-history" type="button" class="text-xs text-slate-400 hover:text-rose-400 disabled:opacity-40 disabled:pointer-events-none font-mono transition" data-i18n="history.clearBtn">
+              Clear history
+            </button>
+          </div>
+
+          <div class="relative mb-2.5">
+            <i class="ph-bold ph-magnifying-glass text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 text-sm pointer-events-none"></i>
+            <input
+              id="history-search"
+              type="text"
+              placeholder="Search history by code, title, or artist..."
+              data-i18n-placeholder="history.searchPlaceholder"
+              class="w-full pl-9 pr-8 py-2 rounded-xl bg-[#080910] border border-white/10 focus:border-neonPurple focus:outline-none text-xs sm:text-sm text-white placeholder-slate-500 transition select-text"
+            />
+            <button
+              id="btn-clear-history-search"
+              type="button"
+              title="Clear search"
+              data-i18n-title="common.clearSearch"
+              class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-400 transition"
+            >
+              <i class="ph-bold ph-x-circle text-sm"></i>
+            </button>
+          </div>
+
+          <div id="history-list" class="flex flex-col gap-2 max-h-[210px] overflow-y-auto pr-1 min-h-[44px]">
+            <span class="text-xs text-slate-500 italic" data-i18n="history.empty">No playback history yet. Play a disc to start recording.</span>
+          </div>
+        </div>
       </section>
     </div>
 
@@ -1583,6 +1754,9 @@
       </button>
       <button type="button" data-reduced-tab="queue" title="Playback Queue" aria-label="Playback Queue" data-i18n-title="nav.queue" data-i18n-aria-label="nav.queue" class="reduced-nav-btn keypad-btn w-12 h-11 rounded-xl text-slate-300 hover:text-neonCyan flex items-center justify-center">
         <i class="ph-bold ph-queue text-xl"></i>
+      </button>
+      <button type="button" data-reduced-tab="history" title="Playback History" aria-label="Playback History" data-i18n-title="nav.history" data-i18n-aria-label="nav.history" class="reduced-nav-btn reduced-nav-purple keypad-btn w-12 h-11 rounded-xl text-slate-300 hover:text-neonPurple flex items-center justify-center">
+        <i class="ph-bold ph-clock-counter-clockwise text-xl"></i>
       </button>
     </nav>
   </main>
@@ -1965,6 +2139,7 @@
       if (typeof renderCatalog === 'function') renderCatalog();
       if (typeof renderPlaylists === 'function') renderPlaylists();
       if (typeof renderQueue === 'function') renderQueue();
+      if (typeof renderHistory === 'function') renderHistory();
       if (typeof refreshSettingsModalStats === 'function') refreshSettingsModalStats();
       if (typeof renderWelcomeLanguageOptions === 'function') renderWelcomeLanguageOptions();
       if (state.currentTrackIndex === -1) {
@@ -2194,22 +2369,70 @@
       return null;
     }
 
+    const AUDIO_FILE_DIALOG_EXTENSIONS = ['mp3', 'wav', 'ogg', 'oga', 'flac', 'm4a', 'aac', 'wma', 'opus', 'webm'];
+
+    async function openTauriAudioFileDialog(multiple = false) {
+      const api = getTauriAPI();
+      if (!api?.dialog || typeof api.dialog.open !== 'function') return null;
+      const selected = await api.dialog.open({
+        multiple: Boolean(multiple),
+        directory: false,
+        filters: [{ name: 'Audio', extensions: AUDIO_FILE_DIALOG_EXTENSIONS }]
+      });
+      if (!selected) return [];
+      return Array.isArray(selected) ? selected : [selected];
+    }
+
     async function saveTextFileWithDialog({ defaultFileName, content, filterName, extensions }) {
       const api = getTauriAPI();
-      if (api?.dialog && typeof api.dialog.save === 'function' && api?.fs && typeof api.fs.writeTextFile === 'function') {
-        const selectedPath = await api.dialog.save({
-          defaultPath: defaultFileName,
-          filters: [{ name: filterName, extensions }]
-        });
-        if (!selectedPath) {
-          return { saved: false, cancelled: true, filePath: '' };
+      if (isTauriEnvironment()) {
+        if (api?.dialog && typeof api.dialog.save === 'function') {
+          const selectedPath = await api.dialog.save({
+            defaultPath: defaultFileName,
+            filters: [{ name: filterName, extensions }]
+          });
+          if (!selectedPath) {
+            return { saved: false, cancelled: true, filePath: '' };
+          }
+          if (api?.fs && typeof api.fs.writeTextFile === 'function') {
+            try {
+              await api.fs.writeTextFile(selectedPath, content);
+            } catch (v2Err) {
+              await api.fs.writeTextFile({ path: selectedPath, contents: content });
+            }
+            return { saved: true, cancelled: false, filePath: selectedPath };
+          }
+          if (api?.fs && typeof api.fs.writeFile === 'function') {
+            const bytes = new TextEncoder().encode(content);
+            await api.fs.writeFile(selectedPath, bytes);
+            return { saved: true, cancelled: false, filePath: selectedPath };
+          }
+          throw new Error('Tauri fs API is not available to write the file.');
         }
-        try {
-          await api.fs.writeTextFile(selectedPath, content);
-        } catch (v2Err) {
-          await api.fs.writeTextFile({ path: selectedPath, contents: content });
+
+        if (typeof window.showSaveFilePicker === 'function') {
+          try {
+            const extWithDots = (extensions || []).map(ext => ext.startsWith('.') ? ext : `.${ext}`);
+            const handle = await window.showSaveFilePicker({
+              suggestedName: defaultFileName,
+              types: [{
+                description: filterName || 'File',
+                accept: { 'application/json': extWithDots }
+              }]
+            });
+            const writable = await handle.createWritable();
+            await writable.write(content);
+            await writable.close();
+            return { saved: true, cancelled: false, filePath: handle.name || defaultFileName };
+          } catch (pickerErr) {
+            if (pickerErr && pickerErr.name === 'AbortError') {
+              return { saved: false, cancelled: true, filePath: '' };
+            }
+            throw pickerErr;
+          }
         }
-        return { saved: true, cancelled: false, filePath: selectedPath };
+
+        throw new Error('Native save dialog is not available in Tauri.');
       }
 
       const blob = new Blob([content], { type: 'application/json;charset=utf-8' });
@@ -2440,10 +2663,11 @@
     }
 
     const DB_NAME = 'JukeboxCatalogDB';
-    const DB_VERSION = 3;
+    const DB_VERSION = 4;
     const STORE_NAME = 'custom_discs';
     const PLAYLISTS_STORE = 'playlists';
     const THEMES_STORE = 'themes';
+    const HISTORY_STORE = 'playback_history';
 
     function openJukeboxDB() {
       return new Promise((resolve, reject) => {
@@ -2458,6 +2682,9 @@
           }
           if (!db.objectStoreNames.contains(THEMES_STORE)) {
             db.createObjectStore(THEMES_STORE, { keyPath: 'id' });
+          }
+          if (!db.objectStoreNames.contains(HISTORY_STORE)) {
+            db.createObjectStore(HISTORY_STORE, { keyPath: 'id' });
           }
         };
         request.onsuccess = () => resolve(request.result);
@@ -2485,10 +2712,11 @@
         url: resolvedUrl,
         source: isLocal ? (resolvedUrl || track.source || '') : resolvedUrl,
         duration: track.duration || 0,
-        color: track.color || (isLocal ? '#00f3ff' : '#ff2a85')
+        color: track.color || (isLocal ? '#00f3ff' : '#ff2a85'),
+        isFavorite: Boolean(track.isFavorite)
       };
 
-      if (!electronFS && isLocal && track.blob instanceof Blob) {
+      if (!electronFS && !isTauriEnvironment() && isLocal && track.blob instanceof Blob) {
         record.blob = track.blob;
       }
 
@@ -2498,7 +2726,7 @@
     async function saveCustomDiscToDB(discRecordOrTrack) {
       const record = buildDiscStorageRecord(discRecordOrTrack);
       delete record.blob;
-      if (!electronFS && discRecordOrTrack && discRecordOrTrack.blob instanceof Blob) {
+      if (!electronFS && !isTauriEnvironment() && discRecordOrTrack && discRecordOrTrack.blob instanceof Blob) {
         record.blob = discRecordOrTrack.blob;
       }
 
@@ -2621,6 +2849,87 @@
       });
     }
 
+    async function saveHistoryEntryToDB(entry) {
+      const db = await openJukeboxDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(HISTORY_STORE, 'readwrite');
+        tx.objectStore(HISTORY_STORE).put(entry);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function getAllHistoryFromDB() {
+      const db = await openJukeboxDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(HISTORY_STORE, 'readonly');
+        const req = tx.objectStore(HISTORY_STORE).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function deleteHistoryEntryFromDB(id) {
+      const db = await openJukeboxDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(HISTORY_STORE, 'readwrite');
+        tx.objectStore(HISTORY_STORE).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function clearAllHistoryFromDB() {
+      const db = await openJukeboxDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(HISTORY_STORE, 'readwrite');
+        tx.objectStore(HISTORY_STORE).clear();
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function wipeAllAppDataFromDB() {
+      try {
+        const db = await openJukeboxDB();
+        await new Promise((resolve, reject) => {
+          const storeNames = [STORE_NAME, PLAYLISTS_STORE, THEMES_STORE, HISTORY_STORE]
+            .filter(name => db.objectStoreNames.contains(name));
+          if (storeNames.length === 0) {
+            db.close();
+            resolve();
+            return;
+          }
+          const tx = db.transaction(storeNames, 'readwrite');
+          for (const name of storeNames) {
+            tx.objectStore(name).clear();
+          }
+          tx.oncomplete = () => {
+            db.close();
+            resolve();
+          };
+          tx.onerror = () => {
+            db.close();
+            reject(tx.error);
+          };
+        });
+      } catch (err) {
+        console.warn('Error limpiando stores de IndexedDB:', err);
+      }
+
+      await new Promise((resolve) => {
+        try {
+          const req = indexedDB.deleteDatabase(DB_NAME);
+          req.onsuccess = () => resolve();
+          req.onerror = () => resolve();
+          req.onblocked = () => resolve();
+          setTimeout(resolve, 600);
+        } catch {
+          resolve();
+        }
+      });
+    }
+
     const UI_MODE_STORAGE_KEY = 'jukebox_ui_mode';
     const savedUiMode = (() => {
       try {
@@ -2688,6 +2997,7 @@
       missingTrackIndex: -1,
       editingDiscIndex: -1,
       editingDiscSourceType: 'local',
+      editingDiscNewFilePath: '',
       pendingDeleteIndex: -1,
       isPlaying: false,
       isPaused: false,
@@ -2697,6 +3007,8 @@
       selectedLetter: '',
       selectedNumber: '',
       queue: [],
+      history: [],
+      historySearchQuery: '',
       dragCatalogFromIndex: -1,
       dragQueueFromPos: -1,
       uiMode: savedUiMode,
@@ -2777,6 +3089,11 @@
       reducedNavButtons: Array.from(document.querySelectorAll('.reduced-nav-btn')),
       uiModeRadios: Array.from(document.querySelectorAll('input[name="ui-mode-setting"]')),
       queueList: document.getElementById('queue-list'),
+      historyList: document.getElementById('history-list'),
+      historyCount: document.getElementById('history-count'),
+      historySearch: document.getElementById('history-search'),
+      btnClearHistorySearch: document.getElementById('btn-clear-history-search'),
+      btnClearHistory: document.getElementById('btn-clear-history'),
       visualizerCanvas: document.getElementById('visualizer-canvas'),
       toastContainer: document.getElementById('toast-container'),
       globalDropOverlay: document.getElementById('global-drop-overlay'),
@@ -2813,8 +3130,21 @@
       btnDoneSettingsModal: document.getElementById('btn-done-settings-modal'),
       settingsDiscsCountLabel: document.getElementById('settings-discs-count-label'),
       settingsPlaylistsCountLabel: document.getElementById('settings-playlists-count-label'),
+      settingsHistoryCountLabel: document.getElementById('settings-history-count-label'),
       btnSettingsDeleteAllDiscs: document.getElementById('btn-settings-delete-all-discs'),
       btnSettingsDeleteAllPlaylists: document.getElementById('btn-settings-delete-all-playlists'),
+      btnSettingsDeleteAllHistory: document.getElementById('btn-settings-delete-all-history'),
+      btnSettingsResetAllData: document.getElementById('btn-settings-reset-all-data'),
+      deleteAllHistoryModal: document.getElementById('delete-all-history-modal'),
+      deleteAllHistoryBadge: document.getElementById('delete-all-history-badge'),
+      deleteAllHistorySummary: document.getElementById('delete-all-history-summary'),
+      btnCloseDeleteAllHistory: document.getElementById('btn-close-delete-all-history'),
+      btnCancelDeleteAllHistory: document.getElementById('btn-cancel-delete-all-history'),
+      btnConfirmDeleteAllHistory: document.getElementById('btn-confirm-delete-all-history'),
+      resetAllDataModal: document.getElementById('reset-all-data-modal'),
+      btnCloseResetAllData: document.getElementById('btn-close-reset-all-data'),
+      btnCancelResetAllData: document.getElementById('btn-cancel-reset-all-data'),
+      btnConfirmResetAllData: document.getElementById('btn-confirm-reset-all-data'),
       deleteAllDiscsModal: document.getElementById('delete-all-discs-modal'),
       deleteAllDiscsBadge: document.getElementById('delete-all-discs-badge'),
       deleteAllDiscsSummary: document.getElementById('delete-all-discs-summary'),
@@ -2918,7 +3248,7 @@
         closeReducedVolumePopover();
       }
 
-      document.body.classList.remove('has-reduced-drawer', 'reduced-tab-catalog', 'reduced-tab-playlists', 'reduced-tab-queue');
+      document.body.classList.remove('has-reduced-drawer', 'reduced-tab-catalog', 'reduced-tab-playlists', 'reduced-tab-queue', 'reduced-tab-history');
       if (state.isReducedActive && state.activeReducedTab) {
         document.body.classList.add('has-reduced-drawer', `reduced-tab-${state.activeReducedTab}`);
       }
@@ -3577,14 +3907,23 @@
     function refreshSettingsModalStats() {
       const discCount = state.tracks.length;
       const plCount = state.playlists.length;
+      const histCount = state.history.length;
       dom.settingsDiscsCountLabel.textContent = discCount === 1
         ? t('settings.deleteDiscs.countSingular', '{count} disc in the catalog', { count: discCount })
         : t('settings.deleteDiscs.countPlural', '{count} discs in the catalog', { count: discCount });
       dom.settingsPlaylistsCountLabel.textContent = plCount === 1
         ? t('settings.deletePlaylists.countSingular', '{count} saved playlist', { count: plCount })
         : t('settings.deletePlaylists.countPlural', '{count} saved playlists', { count: plCount });
+      if (dom.settingsHistoryCountLabel) {
+        dom.settingsHistoryCountLabel.textContent = histCount === 1
+          ? t('settings.deleteHistory.countSingular', '{count} recorded play', { count: histCount })
+          : t('settings.deleteHistory.countPlural', '{count} recorded plays', { count: histCount });
+      }
       dom.btnSettingsDeleteAllDiscs.disabled = discCount === 0;
       dom.btnSettingsDeleteAllPlaylists.disabled = plCount === 0;
+      if (dom.btnSettingsDeleteAllHistory) {
+        dom.btnSettingsDeleteAllHistory.disabled = histCount === 0;
+      }
       if (dom.settingsActiveThemeBadge) {
         dom.settingsActiveThemeBadge.textContent = getThemeDisplayName(getActiveThemeObject());
       }
@@ -3750,6 +4089,75 @@
       showToast(t('toast.allPlaylistsAndDiscsDeleted', 'Deleted {plCount} playlist(s) and {discCount} disc(s) from Jukebox.', { plCount, discCount: removedDiscsCount }));
     });
 
+    function openDeleteAllHistoryModal() {
+      const count = state.history.length;
+      if (count === 0) return;
+      dom.deleteAllHistoryBadge.textContent = String(count);
+      dom.deleteAllHistorySummary.textContent = count === 1
+        ? t('modal.deleteAllHistory.summarySingular', '{count} recorded play will be deleted', { count })
+        : t('modal.deleteAllHistory.summaryPlural', '{count} recorded plays will be deleted', { count });
+      closeSettingsModal();
+      dom.deleteAllHistoryModal.classList.remove('hidden');
+      dom.deleteAllHistoryModal.classList.add('flex');
+    }
+
+    function closeDeleteAllHistoryModal() {
+      dom.deleteAllHistoryModal.classList.add('hidden');
+      dom.deleteAllHistoryModal.classList.remove('flex');
+    }
+
+    dom.btnSettingsDeleteAllHistory.addEventListener('click', openDeleteAllHistoryModal);
+    dom.btnClearHistory.addEventListener('click', openDeleteAllHistoryModal);
+    dom.btnCloseDeleteAllHistory.addEventListener('click', closeDeleteAllHistoryModal);
+    dom.btnCancelDeleteAllHistory.addEventListener('click', closeDeleteAllHistoryModal);
+    dom.deleteAllHistoryModal.addEventListener('click', (e) => {
+      if (e.target === dom.deleteAllHistoryModal) closeDeleteAllHistoryModal();
+    });
+
+    dom.btnConfirmDeleteAllHistory.addEventListener('click', async () => {
+      closeDeleteAllHistoryModal();
+      if (state.history.length === 0) return;
+      state.history = [];
+      await clearAllHistoryFromDB();
+      renderHistory();
+      refreshSettingsModalStats();
+      showToast(t('toast.allHistoryDeleted', 'Playback history cleared.'));
+    });
+
+    function openResetAllDataModal() {
+      closeSettingsModal();
+      dom.resetAllDataModal.classList.remove('hidden');
+      dom.resetAllDataModal.classList.add('flex');
+    }
+
+    function closeResetAllDataModal() {
+      dom.resetAllDataModal.classList.add('hidden');
+      dom.resetAllDataModal.classList.remove('flex');
+    }
+
+    dom.btnSettingsResetAllData.addEventListener('click', openResetAllDataModal);
+    dom.btnCloseResetAllData.addEventListener('click', closeResetAllDataModal);
+    dom.btnCancelResetAllData.addEventListener('click', closeResetAllDataModal);
+    dom.resetAllDataModal.addEventListener('click', (e) => {
+      if (e.target === dom.resetAllDataModal) closeResetAllDataModal();
+    });
+
+    dom.btnConfirmResetAllData.addEventListener('click', async () => {
+      dom.btnConfirmResetAllData.disabled = true;
+      try {
+        htmlAudio.pause();
+        htmlAudio.src = '';
+      } catch {}
+      try {
+        localStorage.clear();
+      } catch {}
+      try {
+        sessionStorage.clear();
+      } catch {}
+      await wipeAllAppDataFromDB();
+      window.location.reload();
+    });
+
     function createAddDiscWidget(closeModalOnSuccess = false) {
       const fragment = dom.uploaderTemplate.content.cloneNode(true);
       const root = fragment.querySelector('.disc-uploader-widget');
@@ -3829,6 +4237,20 @@
         }
       });
 
+      dropZone.addEventListener('click', async (e) => {
+        if (!isTauriEnvironment() || !hasTauriMethod('dialog', 'open')) return;
+        e.preventDefault();
+        try {
+          const paths = await openTauriAudioFileDialog(true);
+          if (!paths || paths.length === 0) return;
+          const meta = getLocalMetaAndReset();
+          await processTauriAudioPaths(paths, closeModalOnSuccess, meta);
+        } catch (err) {
+          console.error('Error abriendo selector de archivos en Tauri:', err);
+          showToast(t('toast.noValidAudioFiles', 'No valid audio files detected.'), 'error');
+        }
+      });
+
       fileInput.addEventListener('change', async (e) => {
         const files = Array.from(e.target.files || []);
         e.target.value = '';
@@ -3897,6 +4319,7 @@
       if (!track) return;
 
       state.editingDiscIndex = trackIndex;
+      state.editingDiscNewFilePath = '';
       dom.editDiscCodeBadge.textContent = track.code;
       dom.editDiscTitleInput.value = track.title || '';
       dom.editDiscArtistInput.value = track.artist || '';
@@ -3925,10 +4348,30 @@
       dom.editDiscModal.classList.remove('flex');
       dom.editDiscFileInput.value = '';
       state.editingDiscIndex = -1;
+      state.editingDiscNewFilePath = '';
     }
 
     dom.editTabLocal.addEventListener('click', () => switchEditDiscSourceTab('local'));
     dom.editTabUrl.addEventListener('click', () => switchEditDiscSourceTab('url'));
+
+    dom.editDiscFileInput.addEventListener('click', async (e) => {
+      if (!isTauriEnvironment() || !hasTauriMethod('dialog', 'open')) return;
+      e.preventDefault();
+      try {
+        const paths = await openTauriAudioFileDialog(false);
+        if (!paths || paths.length === 0) return;
+        const selectedPath = paths[0];
+        const fileName = extractFileNameFromPathOrURL(selectedPath) || selectedPath;
+        if (!AUDIO_EXTENSIONS.test(fileName)) {
+          showToast(t('toast.selectValidAudio', 'Select a valid audio file.'), 'error');
+          return;
+        }
+        state.editingDiscNewFilePath = selectedPath;
+        dom.editNewFileName.textContent = t('modal.editDisc.newFileSelected', 'New: {name}', { name: fileName });
+      } catch (err) {
+        console.error('Error abriendo selector en Tauri:', err);
+      }
+    });
 
     dom.editDiscFileInput.addEventListener('change', (e) => {
       const file = e.target.files?.[0];
@@ -3976,7 +4419,22 @@
       let sourceChanged = false;
 
       if (mode === 'local') {
-        if (newFile) {
+        if (state.editingDiscNewFilePath) {
+          const newPath = state.editingDiscNewFilePath;
+          const assetUrl = tauriConvertFileSrc(newPath) || fallbackPathToFileURL(newPath);
+          if (track.url && track.url.startsWith('blob:')) URL.revokeObjectURL(track.url);
+
+          delete track.blob;
+          track.filePath = newPath;
+          track.url = assetUrl;
+          track.source = assetUrl || newPath;
+          track.sourceType = 'local';
+          track.genre = 'Local file';
+          track.color = '#00f3ff';
+          track.isMissing = false;
+          track.duration = 0;
+          sourceChanged = true;
+        } else if (newFile) {
           if (!isLikelyAudioFile(newFile)) {
             showToast(t('toast.selectValidAudio', 'Select a valid audio file.'), 'error');
             return;
@@ -3994,7 +4452,7 @@
           track.isMissing = false;
           track.duration = 0;
 
-          if (!electronFS && resolved.isFallbackBlob) track.blob = newFile;
+          if (!electronFS && !isTauriEnvironment() && resolved.isFallbackBlob) track.blob = newFile;
           else delete track.blob;
 
           sourceChanged = true;
@@ -4123,8 +4581,42 @@
       if (e.target === dom.missingModal) closeMissingFileModal(true);
     });
 
-    dom.btnMissingReplaceLocal.addEventListener('click', () => {
+    dom.btnMissingReplaceLocal.addEventListener('click', async () => {
       if (state.missingTrackIndex < 0) return;
+      if (isTauriEnvironment() && hasTauriMethod('dialog', 'open')) {
+        try {
+          const paths = await openTauriAudioFileDialog(false);
+          if (!paths || paths.length === 0) return;
+          const selectedPath = paths[0];
+          const fileName = extractFileNameFromPathOrURL(selectedPath) || selectedPath;
+          if (!AUDIO_EXTENSIONS.test(fileName)) {
+            showToast(t('toast.selectValidAudio', 'Select a valid audio file.'), 'error');
+            return;
+          }
+          const idx = state.missingTrackIndex;
+          const track = state.tracks[idx];
+          if (!track) return;
+          if (track.url && track.url.startsWith('blob:')) URL.revokeObjectURL(track.url);
+
+          delete track.blob;
+          track.filePath = selectedPath;
+          track.url = tauriConvertFileSrc(selectedPath) || fallbackPathToFileURL(selectedPath);
+          track.source = track.url || selectedPath;
+          track.isMissing = false;
+          track.sourceType = 'local';
+          track.genre = 'Local file';
+
+          if (track.id) await saveCustomDiscToDB(track);
+
+          closeMissingFileModal(true);
+          renderCatalog();
+          showToast(t('toast.fileUpdatedForDisc', 'File updated for {code} ("{title}").', { code: track.code, title: track.title }));
+          selectAndPlayTrack(idx, true, Boolean(state.playingPlaylistId));
+          return;
+        } catch (err) {
+          console.error('Error abriendo selector en Tauri:', err);
+        }
+      }
       dom.missingLocalFileInput.value = '';
       dom.missingLocalFileInput.click();
     });
@@ -4150,7 +4642,7 @@
       track.sourceType = 'local';
       track.genre = 'Local file';
 
-      if (!electronFS && resolved.isFallbackBlob) track.blob = file;
+      if (!electronFS && !isTauriEnvironment() && resolved.isFallbackBlob) track.blob = file;
       else delete track.blob;
 
       if (track.id) await saveCustomDiscToDB(track);
@@ -4297,10 +4789,11 @@
           sourceType: 'local',
           source: resolved.url || resolved.filePath,
           isMissing: false,
-          color: '#00f3ff'
+          color: '#00f3ff',
+          isFavorite: false
         };
 
-        if (!electronFS && resolved.isFallbackBlob) {
+        if (!electronFS && !isTauriEnvironment() && resolved.isFallbackBlob) {
           newTrack.blob = file;
         }
 
@@ -4411,7 +4904,8 @@
           sourceType: 'local',
           source: url || filePath,
           isMissing: false,
-          color: '#00f3ff'
+          color: '#00f3ff',
+          isFavorite: false
         };
 
         if (blob instanceof Blob) {
@@ -4473,7 +4967,8 @@
         url: rawUrl,
         sourceType: 'url',
         source: rawUrl,
-        color: '#ff2a85'
+        color: '#ff2a85',
+        isFavorite: false
       };
 
       await saveCustomDiscToDB(newDisc);
@@ -4512,7 +5007,7 @@
             const existsOnDisk = candidatePath ? await checkLocalFileExists(candidatePath) : false;
 
             let playableUrl = '';
-            if (!electronFS && item.blob instanceof Blob && item.blob.size > 0) {
+            if (!electronFS && !isTauriEnvironment() && item.blob instanceof Blob && item.blob.size > 0) {
               playableUrl = URL.createObjectURL(item.blob);
             } else if (existsOnDisk && candidatePath) {
               if (hasElectronMethod('toFileURL')) {
@@ -4535,11 +5030,12 @@
               duration: item.duration || 0,
               filePath: candidatePath,
               url: playableUrl,
-              blob: (!electronFS && item.blob instanceof Blob) ? item.blob : undefined,
+              blob: (!electronFS && !isTauriEnvironment() && item.blob instanceof Blob) ? item.blob : undefined,
               isMissing,
               sourceType: 'local',
               source: playableUrl || candidateUrl || item.source || '',
-              color: item.color || '#00f3ff'
+              color: item.color || '#00f3ff',
+              isFavorite: Boolean(item.isFavorite)
             });
           } else {
             const webUrl = item.url || item.source || '';
@@ -4555,7 +5051,8 @@
               isMissing: false,
               sourceType: 'url',
               source: webUrl,
-              color: item.color || '#ff2a85'
+              color: item.color || '#ff2a85',
+              isFavorite: Boolean(item.isFavorite)
             });
           }
         }
@@ -5302,7 +5799,8 @@
         .map((track, realIndex) => ({ track, realIndex }))
         .filter(({ track }) => {
           if (allowedTrackIds && !allowedTrackIds.has(track.id)) return false;
-          const matchesFilter = state.activeFilter === 'all' || track.sourceType === state.activeFilter;
+          const matchesFilter = state.activeFilter === 'all' ||
+            (state.activeFilter === 'favorites' ? Boolean(track.isFavorite) : track.sourceType === state.activeFilter);
           if (!matchesFilter) return false;
           if (!q) return true;
           return (
@@ -5363,6 +5861,21 @@
       state.queue.push(realIndex);
       renderQueue();
       showToast(t('toast.addedToQueue', '"{title}" ({code}) added to queue.', { title: track.title, code: track.code }));
+    }
+
+    async function toggleFavorite(realIndex) {
+      const track = state.tracks[realIndex];
+      if (!track) return;
+      track.isFavorite = !track.isFavorite;
+      if (track.id) {
+        await saveCustomDiscToDB(track);
+      }
+      renderCatalog();
+      showToast(
+        track.isFavorite
+          ? t('toast.addedToFavorites', '{code} added to favorites.', { code: track.code })
+          : t('toast.removedFromFavorites', '{code} removed from favorites.', { code: track.code })
+      );
     }
 
     function renderCatalog() {
@@ -5458,6 +5971,9 @@
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <span class="font-mono text-[11px] font-bold text-slate-700">${durationLabel}</span>
+            <button type="button" class="btn-favorite-disc w-6 h-6 rounded-full ${track.isFavorite ? 'bg-rose-500/25 text-rose-600' : 'bg-black/10 text-slate-600'} hover:bg-rose-500 hover:text-white flex items-center justify-center transition" title="${escapeHtml(track.isFavorite ? t('catalog.favoriteRemoveTitle', 'Remove from favorites') : t('catalog.favoriteAddTitle', 'Add to favorites'))}">
+              <i class="${track.isFavorite ? 'ph-fill' : 'ph-bold'} ph-heart text-xs"></i>
+            </button>
             <button type="button" class="btn-edit-disc w-6 h-6 rounded-full bg-amber-500/20 hover:bg-amber-500 text-amber-900 hover:text-white flex items-center justify-center transition" title="${escapeHtml(t('catalog.editDiscTitle', 'Edit disc'))}">
               <i class="ph-bold ph-pencil-simple text-xs"></i>
             </button>
@@ -5512,6 +6028,14 @@
           exitPlaylistPlaybackMode();
           selectAndPlayTrack(realIndex, false, false);
         });
+
+        const favBtn = card.querySelector('.btn-favorite-disc');
+        if (favBtn) {
+          favBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleFavorite(realIndex);
+          });
+        }
 
         const editBtn = card.querySelector('.btn-edit-disc');
         if (editBtn) {
@@ -5608,6 +6132,174 @@
       });
     }
 
+    function formatHistoryTimestamp(ts) {
+      if (!ts) return '';
+      try {
+        return new Date(ts).toLocaleString(i18nState.currentLang || undefined, {
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      } catch {
+        return new Date(ts).toLocaleString();
+      }
+    }
+
+    async function recordPlaybackHistory(track) {
+      if (!track) return;
+      const entry = {
+        id: `hist_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        trackId: track.id || '',
+        code: track.code || '---',
+        title: track.title || '',
+        artist: track.artist || '',
+        sourceType: track.sourceType || 'local',
+        playedAt: Date.now()
+      };
+      state.history.unshift(entry);
+      if (state.history.length > 500) {
+        const removed = state.history.splice(500);
+        for (const oldEntry of removed) {
+          await deleteHistoryEntryFromDB(oldEntry.id);
+        }
+      }
+      await saveHistoryEntryToDB(entry);
+      renderHistory();
+    }
+
+    async function restoreSavedHistory() {
+      try {
+        const saved = await getAllHistoryFromDB();
+        state.history = Array.isArray(saved)
+          ? saved.sort((a, b) => (b.playedAt || 0) - (a.playedAt || 0))
+          : [];
+        renderHistory();
+      } catch (err) {
+        console.error('Error al restaurar historial:', err);
+        state.history = [];
+      }
+    }
+
+    function findCatalogIndexForHistoryEntry(entry) {
+      if (!entry) return -1;
+      if (entry.trackId) {
+        const byId = state.tracks.findIndex(tr => tr.id === entry.trackId);
+        if (byId !== -1) return byId;
+      }
+      if (entry.code) {
+        return state.tracks.findIndex(tr => tr.code === entry.code && tr.title === entry.title);
+      }
+      return -1;
+    }
+
+    function renderHistory() {
+      if (!dom.historyList) return;
+      const total = state.history.length;
+
+      if (dom.historyCount) {
+        dom.historyCount.textContent = total === 1
+          ? t('history.countSingular', '{count} play', { count: total })
+          : t('history.countPlural', '{count} plays', { count: total });
+      }
+      if (dom.btnClearHistory) {
+        dom.btnClearHistory.disabled = total === 0;
+      }
+
+      if (total === 0) {
+        dom.historyList.innerHTML = `<span class="text-xs text-slate-500 italic" data-i18n="history.empty">${escapeHtml(t('history.empty', 'No playback history yet. Play a disc to start recording.'))}</span>`;
+        return;
+      }
+
+      const q = (state.historySearchQuery || '').trim().toLowerCase();
+      const filtered = state.history.filter(entry => {
+        if (!q) return true;
+        return (
+          String(entry.code || '').toLowerCase().includes(q) ||
+          String(entry.title || '').toLowerCase().includes(q) ||
+          String(entry.artist || '').toLowerCase().includes(q)
+        );
+      });
+
+      if (filtered.length === 0) {
+        dom.historyList.innerHTML = `<span class="text-xs text-slate-500 italic">${escapeHtml(t('history.noSearchMatch', 'No history entries match "{query}".', { query: state.historySearchQuery }))}</span>`;
+        return;
+      }
+
+      dom.historyList.innerHTML = '';
+      filtered.forEach(entry => {
+        const row = document.createElement('div');
+        row.className = 'w-full flex items-center justify-between gap-2 bg-white/5 border border-neonPurple/25 px-3 py-2 rounded-xl text-xs';
+        const timeStr = formatHistoryTimestamp(entry.playedAt);
+        const artistStr = (!entry.artist || entry.artist === 'Artista desconocido' || entry.artist === 'Unknown artist')
+          ? t('common.unknownArtist', 'Unknown artist')
+          : entry.artist;
+
+        row.innerHTML = `
+          <div class="flex items-center gap-2 min-w-0 flex-1">
+            <span class="font-display font-bold text-neonAmber shrink-0">${escapeHtml(entry.code || '---')}</span>
+            <div class="min-w-0 flex-1">
+              <div class="text-slate-200 font-semibold truncate">${escapeHtml(entry.title)}</div>
+              <div class="text-[11px] text-slate-400 truncate">${escapeHtml(artistStr)} • <span class="font-mono text-[10px] text-slate-500">${escapeHtml(timeStr)}</span></div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" class="btn-history-play p-1.5 rounded-lg bg-white/5 hover:bg-neonCyan/20 text-neonCyan transition" title="${escapeHtml(t('history.playAgainTitle', 'Play again'))}">
+              <i class="ph-fill ph-play text-xs"></i>
+            </button>
+            <button type="button" class="btn-history-queue p-1.5 rounded-lg bg-white/5 hover:bg-neonPink/20 text-neonPink transition" title="${escapeHtml(t('history.queueTitle', 'Add to queue'))}">
+              <i class="ph-bold ph-queue text-xs"></i>
+            </button>
+            <button type="button" class="btn-history-delete p-1.5 rounded-lg bg-white/5 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition" title="${escapeHtml(t('history.removeEntryTitle', 'Remove from history'))}">
+              <i class="ph-bold ph-x text-xs"></i>
+            </button>
+          </div>
+        `;
+
+        row.querySelector('.btn-history-play').addEventListener('click', () => {
+          const idx = findCatalogIndexForHistoryEntry(entry);
+          if (idx === -1) {
+            showToast(t('toast.discNotInCatalog', 'This disc is no longer in the catalog.'), 'error');
+            return;
+          }
+          exitPlaylistPlaybackMode();
+          selectAndPlayTrack(idx, true, false);
+        });
+
+        row.querySelector('.btn-history-queue').addEventListener('click', () => {
+          const idx = findCatalogIndexForHistoryEntry(entry);
+          if (idx === -1) {
+            showToast(t('toast.discNotInCatalog', 'This disc is no longer in the catalog.'), 'error');
+            return;
+          }
+          addTrackToQueue(idx);
+        });
+
+        row.querySelector('.btn-history-delete').addEventListener('click', async () => {
+          state.history = state.history.filter(item => item.id !== entry.id);
+          await deleteHistoryEntryFromDB(entry.id);
+          renderHistory();
+          showToast(t('toast.historyEntryRemoved', 'Entry removed from history.'));
+        });
+
+        dom.historyList.appendChild(row);
+      });
+    }
+
+    dom.historySearch.addEventListener('input', (e) => {
+      state.historySearchQuery = e.target.value;
+      dom.btnClearHistorySearch.classList.toggle('hidden', state.historySearchQuery.length === 0);
+      renderHistory();
+    });
+
+    dom.btnClearHistorySearch.addEventListener('click', () => {
+      state.historySearchQuery = '';
+      dom.historySearch.value = '';
+      dom.btnClearHistorySearch.classList.add('hidden');
+      dom.historySearch.focus();
+      renderHistory();
+    });
+
     async function verifyLocalTrackExists(track) {
       if (!track || track.sourceType !== 'local') return true;
       const targetPath = track.filePath || fileURLToSystemPath(track.url || track.source || '');
@@ -5656,8 +6348,23 @@
         htmlAudio.src = track.url;
       }
 
-      htmlAudio.play().catch(err => {
+      htmlAudio.play().catch(async err => {
         if (track.sourceType === 'local') {
+          if (isTauriEnvironment() && track.filePath && !track.url?.startsWith('blob:')) {
+            try {
+              const fileName = extractFileNameFromPathOrURL(track.filePath) || 'audio';
+              const fileObj = await tauriReadBinaryAsFile(track.filePath, fileName);
+              if (fileObj) {
+                track.url = URL.createObjectURL(fileObj);
+                track.isMissing = false;
+                htmlAudio.src = track.url;
+                await htmlAudio.play();
+                return;
+              }
+            } catch (readErr) {
+              console.warn('No se pudo leer el archivo local desde Tauri:', readErr);
+            }
+          }
           track.isMissing = true;
           state.isPlaying = false;
           updateTransportUI();
@@ -5703,12 +6410,17 @@
       initAudioEngine();
 
       const isSameTrack = state.currentTrackIndex === index;
+      const shouldRecordHistory = !isSameTrack || resetTime || (!state.isPlaying && !state.isPaused);
       state.currentTrackIndex = index;
 
       if (!isSameTrack || resetTime) htmlAudio.currentTime = 0;
 
       state.isPlaying = true;
       state.isPaused = false;
+
+      if (shouldRecordHistory) {
+        recordPlaybackHistory(track);
+      }
 
       dom.currentTitle.textContent = `${track.code} — ${track.title}`;
       dom.currentArtist.textContent = `${getTrackArtistLabel(track)} • ${getTrackGenreLabel(track)}`;
@@ -6016,6 +6728,14 @@
           closeReducedVolumePopover();
           return;
         }
+        if (!dom.resetAllDataModal.classList.contains('hidden')) {
+          closeResetAllDataModal();
+          return;
+        }
+        if (!dom.deleteAllHistoryModal.classList.contains('hidden')) {
+          closeDeleteAllHistoryModal();
+          return;
+        }
         if (!dom.deleteAllDiscsModal.classList.contains('hidden')) {
           closeDeleteAllDiscsModal();
           return;
@@ -6084,6 +6804,13 @@
         if (e.key === 'Enter') {
           e.preventDefault();
           dom.btnConfirmDeleteAllDiscs.click();
+        }
+        return;
+      }
+      if (!dom.deleteAllHistoryModal.classList.contains('hidden')) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          dom.btnConfirmDeleteAllHistory.click();
         }
         return;
       }
@@ -6424,8 +7151,205 @@
       await restoreSavedThemes();
       await restoreSavedDiscs();
       await restoreSavedPlaylists();
+      await restoreSavedHistory();
       renderCatalog();
     });
+  </script>
+  <!-- MODAL DE AUTO-ACTUALIZACIÓN -->
+  <div id="app-update-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
+    <div class="w-full max-w-md bg-[#111322] border-2 border-neonCyan/60 rounded-3xl p-5 sm:p-6 shadow-[0_0_45px_rgba(0,243,255,0.25)] relative select-text max-h-[90vh] flex flex-col">
+      <div class="flex items-start justify-between gap-3 pb-3.5 mb-4 border-b border-white/10">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-neonCyan/20 border border-neonCyan/50 flex items-center justify-center text-neonCyan shrink-0">
+            <i class="ph-fill ph-arrow-circle-up text-2xl"></i>
+          </div>
+          <div class="min-w-0">
+            <h2 class="font-display text-base sm:text-lg font-black text-white tracking-wider truncate" data-i18n="modal.update.title">
+              UPDATE AVAILABLE
+            </h2>
+            <p class="text-[11px] font-mono text-slate-400 mt-0.5 flex items-center gap-1.5 flex-wrap">
+              <span id="update-current-version" class="text-slate-400"></span>
+              <span class="text-slate-600">&rarr;</span>
+              <span id="update-new-version" class="text-neonCyan font-bold"></span>
+            </p>
+          </div>
+        </div>
+        <button id="btn-close-update-modal" type="button" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 flex items-center justify-center transition shrink-0" title="Close" data-i18n-title="common.close">
+          <i class="ph-bold ph-x text-lg"></i>
+        </button>
+      </div>
+
+      <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-2" data-i18n="modal.update.patchNotes">
+        Patch Notes
+      </div>
+      <div id="update-patch-notes" class="bg-[#080910] border border-white/10 rounded-2xl p-3.5 text-xs text-slate-300 leading-relaxed overflow-y-auto max-h-56 mb-4 space-y-1.5"></div>
+
+      <div id="update-progress-wrap" class="hidden mb-4">
+        <div class="flex items-center justify-between text-[11px] font-mono text-slate-300 mb-1.5">
+          <span id="update-progress-label" data-i18n="modal.update.downloading">Downloading update...</span>
+          <span id="update-progress-pct" class="text-neonCyan font-bold">0%</span>
+        </div>
+        <div class="w-full h-2 bg-[#080910] border border-white/10 rounded-full overflow-hidden">
+          <div id="update-progress-bar" class="h-full bg-gradient-to-r from-neonCyan to-neonPink transition-all duration-150" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <p id="update-error-msg" class="hidden text-[11px] font-mono text-rose-400 mb-3"></p>
+
+      <div class="flex items-center gap-2.5 pt-1">
+        <button id="btn-later-update" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 font-display text-xs font-bold tracking-wider transition" data-i18n="modal.update.laterBtn">
+          LATER
+        </button>
+        <button id="btn-install-update" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-display text-xs font-bold tracking-wider shadow-[0_0_18px_rgba(0,243,255,0.4)] transition disabled:opacity-50 disabled:cursor-not-allowed" data-i18n="modal.update.installBtn">
+          UPDATE NOW
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function renderBasicMarkdown(md) {
+        if (!md || !md.trim()) {
+          return '<p class="text-slate-500 italic" data-i18n="modal.update.noReleaseNotes">' + escapeHtml(t('modal.update.noReleaseNotes', 'No release notes provided.')) + '</p>';
+        }
+        const lines = md.replace(/\r\n/g, '\n').split('\n');
+        let html = '';
+        let inList = false;
+
+        for (const rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line) {
+            if (inList) { html += '</ul>'; inList = false; }
+            continue;
+          }
+          const inline = escapeHtml(line)
+            .replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-white/10 text-neonCyan font-mono text-[11px]">$1</code>')
+            .replace(/\*\*([^*]+)\*\*/g, '<strong class="text-white font-semibold">$1</strong>');
+
+          if (/^#{1,3}\s+/.test(line)) {
+            if (inList) { html += '</ul>'; inList = false; }
+            const title = inline.replace(/^#{1,3}\s+/, '');
+            html += '<p class="font-display text-xs font-bold text-neonCyan tracking-wide pt-1">' + title + '</p>';
+          } else if (/^[-*]\s+/.test(line)) {
+            if (!inList) { html += '<ul class="list-disc pl-4 space-y-1">'; inList = true; }
+            html += '<li>' + inline.replace(/^[-*]\s+/, '') + '</li>';
+          } else {
+            if (inList) { html += '</ul>'; inList = false; }
+            html += '<p>' + inline + '</p>';
+          }
+        }
+        if (inList) html += '</ul>';
+        return html;
+      }
+
+      function showUpdateModal(info) {
+        const modal = document.getElementById('app-update-modal');
+        const curEl = document.getElementById('update-current-version');
+        const newEl = document.getElementById('update-new-version');
+        const notesEl = document.getElementById('update-patch-notes');
+        const btnLater = document.getElementById('btn-later-update');
+        const btnClose = document.getElementById('btn-close-update-modal');
+        const btnInstall = document.getElementById('btn-install-update');
+        const progressWrap = document.getElementById('update-progress-wrap');
+        const progressBar = document.getElementById('update-progress-bar');
+        const progressPct = document.getElementById('update-progress-pct');
+        const progressLabel = document.getElementById('update-progress-label');
+        const errorMsg = document.getElementById('update-error-msg');
+
+        if (!modal) return;
+
+        curEl.textContent = 'v' + info.currentVersion;
+        newEl.textContent = 'v' + info.version;
+        notesEl.innerHTML = renderBasicMarkdown(info.notes);
+
+        const closeModal = () => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        };
+
+        btnLater.onclick = closeModal;
+        btnClose.onclick = closeModal;
+
+        btnInstall.onclick = async () => {
+          const tauri = window.__TAURI__;
+          if (!tauri || !tauri.core) return;
+
+          btnInstall.disabled = true;
+          btnLater.disabled = true;
+          errorMsg.classList.add('hidden');
+          progressWrap.classList.remove('hidden');
+          progressLabel.textContent = t('modal.update.downloading', 'Downloading update...');
+          progressPct.textContent = '0%';
+          progressBar.style.width = '0%';
+
+          let unlisten = null;
+          try {
+            if (tauri.event && typeof tauri.event.listen === 'function') {
+              unlisten = await tauri.event.listen('updater-progress', (ev) => {
+                const payload = ev && ev.payload;
+                if (!payload) return;
+                if (payload.event === 'progress') {
+                  if (payload.total && payload.total > 0) {
+                    const pct = Math.min(100, Math.round((payload.downloaded / payload.total) * 100));
+                    progressPct.textContent = pct + '%';
+                    progressBar.style.width = pct + '%';
+                  } else {
+                    const mb = (payload.downloaded / (1024 * 1024)).toFixed(1);
+                    progressPct.textContent = mb + ' MB';
+                  }
+                } else if (payload.event === 'finished') {
+                  progressLabel.textContent = t('modal.update.installing', 'Installing & restarting...');
+                  progressPct.textContent = '100%';
+                  progressBar.style.width = '100%';
+                }
+              });
+            }
+
+            await tauri.core.invoke('install_update');
+          } catch (err) {
+            progressWrap.classList.add('hidden');
+            errorMsg.textContent = t('modal.update.error', 'Could not complete the update. Please try again later.');
+            errorMsg.classList.remove('hidden');
+            btnInstall.disabled = false;
+            btnLater.disabled = false;
+          } finally {
+            if (typeof unlisten === 'function') unlisten();
+          }
+        };
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      async function silentCheckForUpdates() {
+        try {
+          const tauri = window.__TAURI__;
+          if (!tauri || !tauri.core || typeof tauri.core.invoke !== 'function') return;
+
+          const branch = typeof window.APP_BRANCH === 'string' ? window.APP_BRANCH : 'stable';
+          const info = await tauri.core.invoke('check_for_update', { branch });
+          if (info && info.version) {
+            showUpdateModal(info);
+          }
+        } catch (_) {
+          // Modo offline o fallo de red: abortar en silencio sin bloquear ni mostrar errores
+        }
+      }
+
+      window.addEventListener('load', () => {
+        setTimeout(silentCheckForUpdates, 1500);
+      });
+    })();
   </script>
 </body>
 </html>
