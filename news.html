@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Patch Notes &amp; Releases — Jukebox</title>
+  <!-- Tailwind CSS -->
+  <script src="./assets/js/tailwindcss.js"></script>
+  <!-- Fonts -->
+  <link rel="stylesheet" href="./assets/fonts/fonts.css">
+  <!-- Phosphor Icons -->
+  <link rel="stylesheet" href="./assets/icons/fill/style.css">
+  <link rel="stylesheet" href="./assets/icons/bold/style.css">
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="./assets/favicons/default.svg">
+
+  <script>
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              display: ['Orbitron', 'sans-serif'],
+              mono: ['Share Tech Mono', 'monospace'],
+            },
+            colors: {
+              neonPink: 'rgb(var(--theme-neonPink-rgb) / <alpha-value>)',
+              neonCyan: 'rgb(var(--theme-neonCyan-rgb) / <alpha-value>)',
+              neonAmber: 'rgb(var(--theme-neonAmber-rgb) / <alpha-value>)',
+              neonPurple: 'rgb(var(--theme-neonPurple-rgb) / <alpha-value>)',
+              chassisDark: 'rgb(var(--theme-chassisDark-rgb) / <alpha-value>)',
+              chassisPanel: 'rgb(var(--theme-chassisPanel-rgb) / <alpha-value>)',
+            }
+          }
+        }
+      };
+    }
+  </script>
+
+  <style>
+    :root {
+      --theme-neonPink: #ff2a85;
+      --theme-neonPink-rgb: 255 42 133;
+      --theme-neonCyan: #00f3ff;
+      --theme-neonCyan-rgb: 0 243 255;
+      --theme-neonAmber: #ffb703;
+      --theme-neonAmber-rgb: 255 183 3;
+      --theme-neonPurple: #b5179e;
+      --theme-neonPurple-rgb: 181 23 158;
+      --theme-chassisDark: #0b0c14;
+      --theme-chassisDark-rgb: 11 12 20;
+      --theme-chassisPanel: #141625;
+      --theme-chassisPanel-rgb: 20 22 37;
+      --theme-bgBase: #07080d;
+      --theme-bgBase-rgb: 7 8 13;
+      --theme-textPrimary: #f1f5f9;
+      --theme-textPrimary-rgb: 241 245 249;
+    }
+
+    body {
+      background-color: var(--theme-bgBase);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgb(var(--theme-neonPink-rgb) / 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 85% 75%, rgb(var(--theme-neonCyan-rgb) / 0.14) 0%, transparent 45%),
+        linear-gradient(180deg, var(--theme-bgBase) 0%, #05060a 100%);
+      color: var(--theme-textPrimary);
+      overflow-x: hidden;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    .jukebox-arch {
+      border-radius: 2.5rem 2.5rem 1.25rem 1.25rem;
+      box-shadow:
+        0 0 25px rgb(var(--theme-neonPink-rgb) / 0.35),
+        0 0 60px rgb(var(--theme-neonCyan-rgb) / 0.18),
+        inset 0 0 25px rgb(var(--theme-neonPink-rgb) / 0.25);
+      border: 3px solid var(--theme-neonPink);
+      position: relative;
+    }
+
+    .jukebox-arch::before {
+      content: '';
+      position: absolute;
+      inset: 6px;
+      border-radius: 2.1rem 2.1rem 1rem 1rem;
+      border: 2px solid rgb(var(--theme-neonCyan-rgb) / 0.65);
+      box-shadow: 0 0 15px rgb(var(--theme-neonCyan-rgb) / 0.4), inset 0 0 12px rgb(var(--theme-neonCyan-rgb) / 0.25);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .neon-text-pink {
+      text-shadow: 0 0 8px rgb(var(--theme-neonPink-rgb) / 0.8), 0 0 20px rgb(var(--theme-neonPink-rgb) / 0.5);
+    }
+
+    .neon-text-cyan {
+      text-shadow: 0 0 8px rgb(var(--theme-neonCyan-rgb) / 0.8), 0 0 20px rgb(var(--theme-neonCyan-rgb) / 0.5);
+    }
+
+    .neon-text-amber {
+      text-shadow: 0 0 8px rgb(var(--theme-neonAmber-rgb) / 0.8), 0 0 18px rgb(var(--theme-neonAmber-rgb) / 0.45);
+    }
+
+    .feature-card {
+      background: rgb(var(--theme-chassisPanel-rgb) / 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .feature-card:hover {
+      border-color: rgb(var(--theme-neonCyan-rgb) / 0.45);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 0 20px rgb(var(--theme-neonCyan-rgb) / 0.12);
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f111c;
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #333958;
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--theme-neonPink);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-2 sm:p-4 md:p-6 antialiased selection:bg-neonPink/30 selection:text-white">
+
+  <div class="jukebox-arch w-full max-w-6xl bg-chassisDark/95 backdrop-blur-md p-4 sm:p-6 md:p-8 relative">
+
+    <!-- UNIFIED TOP NAVIGATION BAR -->
+    <header class="pb-5 mb-8 border-b border-white/10 relative z-20">
+      <div class="flex items-center justify-between gap-4">
+        <a href="index" class="flex items-center gap-3 group">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-neonPink to-neonPurple flex items-center justify-center shadow-[0_0_20px_rgba(255,42,133,0.6)] shrink-0">
+            <i class="ph-fill ph-vinyl-record text-2xl text-white animate-spin" style="animation-duration: 8s;"></i>
+          </div>
+          <div>
+            <span class="font-display text-2xl sm:text-3xl font-black tracking-wider text-white neon-text-pink block leading-none">
+              JUKEBOX
+            </span>
+            <span class="text-[11px] font-mono text-slate-400 tracking-wider block mt-1">MUSIC SELECTION SYSTEM</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-2 lg:gap-3 text-xs font-mono">
+          <a href="index" class="px-3.5 py-2 rounded-xl text-slate-300 hover:text-neonPink hover:bg-white/5 transition">Home</a>
+          <a href="news" aria-current="page" class="px-3.5 py-2 rounded-xl bg-neonAmber/15 border border-neonAmber/50 text-neonAmber font-bold shadow-[0_0_12px_rgba(255,183,3,0.22)] transition">News</a>
+          <a href="labs" class="px-3.5 py-2 rounded-xl text-slate-300 hover:text-[#00f59b] hover:bg-white/5 transition">Labs</a>
+          <a href="demo" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl text-slate-300 hover:text-neonCyan hover:bg-white/5 inline-flex items-center gap-1.5 transition">
+            <span>Demo</span>
+            <i class="ph-bold ph-arrow-square-out text-sm"></i>
+          </a>
+          <a href="download" class="ml-1 px-4 py-2 rounded-xl bg-gradient-to-r from-neonPink to-neonPurple hover:brightness-110 text-white font-display text-[11px] font-bold tracking-wider inline-flex items-center gap-1.5 shadow-[0_0_18px_rgba(255,42,133,0.5)] transition">
+            <i class="ph-bold ph-download-simple text-sm"></i>
+            <span>Download</span>
+          </a>
+        </nav>
+
+        <!-- Mobile Hamburger Button -->
+        <button id="mobile-menu-btn" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-menu" class="md:hidden w-10 h-10 rounded-xl bg-white/5 border border-white/15 text-white flex items-center justify-center hover:border-neonCyan/60 transition">
+          <i id="mobile-menu-icon" class="ph-bold ph-list text-xl"></i>
+        </button>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <nav id="mobile-menu" aria-label="Mobile navigation" class="hidden md:hidden mt-4 pt-4 border-t border-white/10 flex-col gap-2 text-xs font-mono">
+        <a href="index" class="block px-3.5 py-2.5 rounded-xl text-slate-300 hover:text-neonPink hover:bg-white/5 transition">Home</a>
+        <a href="news" aria-current="page" class="block px-3.5 py-2.5 rounded-xl bg-neonAmber/15 border border-neonAmber/50 text-neonAmber font-bold">News</a>
+        <a href="labs" class="block px-3.5 py-2.5 rounded-xl text-slate-300 hover:text-[#00f59b] hover:bg-white/5 transition">Labs</a>
+        <a href="demo" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-300 hover:text-neonCyan hover:bg-white/5 transition">
+          <span>Demo</span>
+          <i class="ph-bold ph-arrow-square-out text-sm"></i>
+        </a>
+        <a href="download" class="mt-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-neonPink to-neonPurple text-white font-display text-xs font-bold tracking-wider shadow-[0_0_16px_rgba(255,42,133,0.45)]">
+          <i class="ph-bold ph-download-simple text-sm"></i>
+          <span>Download</span>
+        </a>
+      </nav>
+    </header>
+
+    <!-- PAGE HERO -->
+    <section class="pb-8 mb-8 border-b border-white/10 relative z-20">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div class="lg:col-span-7 flex flex-col gap-5">
+          <div class="inline-flex items-center gap-2 self-start px-3.5 py-1.5 rounded-full bg-neonAmber/15 border border-neonAmber/50 text-neonAmber font-mono text-xs font-bold tracking-wider">
+            <i class="ph-fill ph-newspaper text-sm"></i>
+            <span>LIVE GITHUB RELEASES FEED</span>
+          </div>
+
+          <h1 class="font-display text-3xl sm:text-4xl font-black tracking-wide text-white leading-tight">
+            PATCH NOTES &amp; <span class="text-neonAmber neon-text-amber">RELEASES</span>
+          </h1>
+
+          <p class="text-sm text-slate-300 mt-3 leading-relaxed">
+            Follow every stable release, experimental build, and release candidate straight from <a href="https://github.com/Ergitnoso/Jukebox/releases" target="_blank" rel="noopener noreferrer" class="text-neonCyan hover:underline inline-flex items-center gap-1">GitHub Releases <i class="ph-bold ph-arrow-square-out text-xs"></i></a>.
+          </p>
+        </div>
+
+        <!-- Live JBT Theme Switcher -->
+        <div class="bg-chassisPanel/90 p-3.5 rounded-2xl border border-white/10 flex flex-wrap items-center gap-2 shrink-0">
+          <span class="text-[11px] font-mono text-slate-400 flex items-center gap-1.5 mr-1">
+            <i class="ph-fill ph-palette text-neonPink"></i>
+            <span>THEME:</span>
+          </span>
+          <button type="button" data-preset="default" class="theme-preset-btn px-2.5 py-1 rounded-lg bg-neonPink/20 border border-neonPink text-white font-mono text-[11px] font-bold transition">Default Neon</button>
+          <button type="button" data-preset="sunset" class="theme-preset-btn px-2.5 py-1 rounded-lg bg-white/5 border border-white/15 text-slate-300 hover:text-white font-mono text-[11px] transition">Sunset Arcade</button>
+          <button type="button" data-preset="emerald" class="theme-preset-btn px-2.5 py-1 rounded-lg bg-white/5 border border-white/15 text-slate-300 hover:text-white font-mono text-[11px] transition">Cyber Emerald</button>
+          <button type="button" data-preset="gold" class="theme-preset-btn px-2.5 py-1 rounded-lg bg-white/5 border border-white/15 text-slate-300 hover:text-white font-mono text-[11px] transition">Classic Gold</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FILTER & SEARCH CONTROLS -->
+    <section class="bg-chassisPanel/90 rounded-3xl border border-white/10 p-4 sm:p-5 mb-8 relative z-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+        <!-- Real-time Search -->
+        <div class="lg:col-span-6 relative">
+          <i class="ph-bold ph-magnifying-glass text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-base"></i>
+          <input
+            id="news-search"
+            type="search"
+            placeholder="Search..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#080910] border border-white/15 focus:border-neonCyan focus:outline-none text-xs sm:text-sm text-white placeholder-slate-500 font-mono transition"
+          />
+        </div>
+
+        <!-- Channel Filters -->
+        <div class="lg:col-span-3 flex flex-wrap items-center gap-1.5" role="group" aria-label="Channel filter">
+          <button type="button" data-channel="all" class="channel-filter-btn px-3 py-2 rounded-xl bg-white/5 border border-white/15 text-slate-300 hover:text-white font-mono text-xs transition">All</button>
+          <button type="button" data-channel="stable" class="channel-filter-btn px-3 py-2 rounded-xl bg-neonCyan/20 border border-neonCyan text-white font-mono text-xs font-bold transition">Stable</button>
+          <button type="button" data-channel="labs" class="channel-filter-btn px-3 py-2 rounded-xl bg-white/5 border border-white/15 text-slate-300 hover:text-white font-mono text-xs transition">Labs</button>
+        </div>
+
+        <!-- Date Filter -->
+        <div class="lg:col-span-3">
+          <select id="news-date-filter" aria-label="Filter by release month" class="w-full px-3 py-2.5 rounded-xl bg-[#080910] border border-white/15 focus:border-neonPink focus:outline-none text-xs font-mono text-slate-200">
+            <option value="all">All Dates</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Status / Count Bar -->
+      <div class="mt-3.5 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-400">
+        <span id="news-count">Loading releases from GitHub...</span>
+        <span id="news-fallback-notice" class="hidden text-neonAmber flex items-center gap-1.5">
+          <i class="ph-bold ph-warning"></i>
+          <span>GitHub API rate limit reached — showing cached reference releases.</span>
+        </span>
+      </div>
+    </section>
+
+    <!-- RELEASES LIST -->
+    <section id="news-list" class="flex flex-col gap-5 mb-8 relative z-20">
+      <div class="bg-chassisPanel/90 rounded-3xl border border-white/10 p-8 text-center font-mono text-xs text-slate-400">
+        <i class="ph-bold ph-spinner-gap animate-spin text-2xl text-neonCyan mb-2 block"></i>
+        <span>Fetching releases from GitHub...</span>
+      </div>
+    </section>
+
+    <!-- SHARED FOOTER -->
+    <footer class="mt-8 pt-6 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-mono text-slate-400 relative z-20">
+      <a href="index" class="flex items-center gap-2.5 hover:text-white transition">
+        <i class="ph-fill ph-vinyl-record text-neonPink text-lg"></i>
+        <span class="font-display font-bold tracking-wider text-white">JUKEBOX</span>
+        <span class="hidden sm:inline text-slate-500">— MUSIC SELECTION SYSTEM</span>
+      </a>
+      <div class="flex flex-wrap items-center justify-center gap-4">
+        <a href="index" class="hover:text-neonPink transition">Home</a>
+        <a href="news" class="hover:text-neonAmber transition">News</a>
+        <a href="labs" class="hover:text-[#00f59b] transition">Labs</a>
+        <a href="demo" target="_blank" rel="noopener noreferrer" class="hover:text-neonCyan inline-flex items-center gap-1 transition">
+          <span>Demo</span>
+          <i class="ph-bold ph-arrow-square-out text-xs"></i>
+        </a>
+        <a href="download" class="hover:text-neonPink transition">Download</a>
+        <a href="https://github.com/Ergitnoso/Jukebox" target="_blank" rel="noopener noreferrer" class="text-slate-300 hover:text-white inline-flex items-center gap-1.5 transition">
+          <i class="ph-bold ph-git-branch text-neonPink"></i>
+          <span>GitHub</span>
+          <i class="ph-bold ph-arrow-square-out text-xs"></i>
+        </a>
+      </div>
+    </footer>
+  </div>
+
+  <script src="./main.js"></script>
+  <script>
+    (function () {
+      const state = {
+        allReleases: [],
+        search: '',
+        channel: 'stable',
+        dateMonth: 'all'
+      };
+
+      const listEl = document.getElementById('news-list');
+      const countEl = document.getElementById('news-count');
+      const fallbackEl = document.getElementById('news-fallback-notice');
+      const searchInput = document.getElementById('news-search');
+      const dateSelect = document.getElementById('news-date-filter');
+
+      function populateDateFilter(releases) {
+        const months = new Set();
+        releases.forEach((rel) => {
+          if (!rel.published_at) return;
+          const d = new Date(rel.published_at);
+          if (Number.isNaN(d.getTime())) return;
+          const ym = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+          months.add(ym);
+        });
+
+        const sortedMonths = Array.from(months).sort((a, b) => b.localeCompare(a));
+        dateSelect.innerHTML = '<option value="all">All Dates</option>';
+        sortedMonths.forEach((ym) => {
+          const [y, m] = ym.split('-');
+          const label = new Date(Date.UTC(Number(y), Number(m) - 1, 1)).toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'short',
+            timeZone: 'UTC'
+          });
+          const opt = document.createElement('option');
+          opt.value = ym;
+          opt.textContent = label;
+          dateSelect.appendChild(opt);
+        });
+      }
+
+      function renderReleases() {
+        const { isLabsRelease, compareVersionTagsDesc, formatReleaseDate, renderMarkdownBasic, escapeHtml } = window.JukeboxApp;
+        const query = state.search.trim().toLowerCase();
+
+        let filtered = state.allReleases.filter((rel) => {
+          const labs = isLabsRelease(rel);
+          if (state.channel === 'stable' && labs) return false;
+          if (state.channel === 'labs' && !labs) return false;
+
+          if (state.dateMonth !== 'all') {
+            const d = new Date(rel.published_at || '');
+            const ym = Number.isNaN(d.getTime())
+              ? ''
+              : `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+            if (ym !== state.dateMonth) return false;
+          }
+
+          if (query) {
+            const hay = `${rel.tag_name || ''} ${rel.name || ''} ${rel.body || ''}`.toLowerCase();
+            if (!hay.includes(query)) return false;
+          }
+          return true;
+        });
+
+        filtered.sort((a, b) => compareVersionTagsDesc(a.tag_name || a.name, b.tag_name || b.name));
+
+        countEl.textContent = `Showing ${filtered.length} of ${state.allReleases.length} releases`;
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = `
+            <div class="bg-chassisPanel/90 rounded-3xl border border-white/10 p-8 text-center">
+              <i class="ph-bold ph-magnifying-glass text-3xl text-slate-500 mb-2 block"></i>
+              <p class="font-display text-sm font-bold text-white">NO MATCHING RELEASES</p>
+              <p class="text-xs font-mono text-slate-400 mt-1">Try clearing your search query or switching channel filters.</p>
+            </div>
+          `;
+          return;
+        }
+
+        listEl.innerHTML = filtered.map((rel) => {
+          const labs = isLabsRelease(rel);
+          const tag = escapeHtml(rel.tag_name || 'Unknown');
+          const title = escapeHtml(rel.name || rel.tag_name || 'Release');
+          const dateStr = formatReleaseDate(rel.published_at);
+          const bodyHtml = renderMarkdownBasic(rel.body);
+
+          const badgeHtml = labs
+            ? '<span class="px-2.5 py-1 rounded-full bg-[#00f59b]/15 border border-[#00f59b]/50 text-[#00f59b] font-mono text-[11px] font-bold tracking-wider">LABS</span>'
+            : '<span class="px-2.5 py-1 rounded-full bg-neonPink/15 border border-neonPink/50 text-neonPink font-mono text-[11px] font-bold tracking-wider">STABLE</span>';
+
+          const actionBtn = labs
+            ? `<a href="labs" class="px-4 py-2 rounded-xl bg-[#00f59b]/15 hover:bg-[#00f59b]/25 border border-[#00f59b]/50 text-[#00f59b] font-display text-[11px] font-bold tracking-wider inline-flex items-center gap-1.5 transition">
+                <i class="ph-bold ph-flask text-sm"></i>
+                <span>Get in Labs</span>
+              </a>`
+            : `<a href="download" class="px-4 py-2 rounded-xl bg-gradient-to-r from-neonPink to-neonPurple hover:brightness-110 text-white font-display text-[11px] font-bold tracking-wider inline-flex items-center gap-1.5 shadow-[0_0_14px_rgba(255,42,133,0.4)] transition">
+                <i class="ph-bold ph-download-simple text-sm"></i>
+                <span>Download Stable</span>
+              </a>`;
+
+          const cardBorder = labs ? 'border-[#00f59b]/35' : 'border-neonCyan/30';
+
+          return `
+            <article class="feature-card rounded-3xl p-5 sm:p-6 ${cardBorder}">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-4 border-b border-white/10">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <span class="font-display text-lg sm:text-xl font-black text-white tracking-wider">${tag}</span>
+                  ${badgeHtml}
+                  <span class="text-xs font-mono text-slate-400 flex items-center gap-1.5">
+                    <i class="ph-bold ph-calendar-blank text-slate-400"></i>
+                    <span>${dateStr}</span>
+                  </span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <a href="${escapeHtml(rel.html_url || 'https://github.com/Ergitnoso/Jukebox/releases')}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-slate-300 hover:text-white font-mono text-[11px] inline-flex items-center gap-1.5 transition">
+                    <span>GitHub</span>
+                    <i class="ph-bold ph-arrow-square-out text-xs"></i>
+                  </a>
+                  ${actionBtn}
+                </div>
+              </div>
+              <div class="prose-release">${bodyHtml}</div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      document.querySelectorAll('.channel-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.channel = btn.dataset.channel;
+          document.querySelectorAll('.channel-filter-btn').forEach((b) => {
+            const active = b.dataset.channel === state.channel;
+            b.className = active
+              ? 'channel-filter-btn px-3 py-2 rounded-xl bg-neonCyan/20 border border-neonCyan text-white font-mono text-xs font-bold transition'
+              : 'channel-filter-btn px-3 py-2 rounded-xl bg-white/5 border border-white/15 text-slate-300 hover:text-white font-mono text-xs transition';
+          });
+          renderReleases();
+        });
+      });
+
+      searchInput.addEventListener('input', (e) => {
+        state.search = e.target.value;
+        renderReleases();
+      });
+
+      dateSelect.addEventListener('change', (e) => {
+        state.dateMonth = e.target.value;
+        renderReleases();
+      });
+
+      document.addEventListener('DOMContentLoaded', async () => {
+        const { releases, fromFallback } = await window.JukeboxApp.fetchGitHubReleases();
+        state.allReleases = releases;
+        if (fromFallback) {
+          fallbackEl.classList.remove('hidden');
+        }
+        populateDateFilter(releases);
+        renderReleases();
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -6,11 +6,13 @@
   <title>Jukebox: Retro-Modern Music Selection System</title>
   <!-- Tailwind CSS -->
   <script src="./assets/js/tailwindcss.js"></script>
-  <!-- Fuentes Retro-Modernas -->
+  <!-- Fonts -->
   <link rel="stylesheet" href="./assets/fonts/fonts.css">
-  <!-- Iconos Phosphor -->
+  <!-- Phosphor Icons -->
   <link rel="stylesheet" href="./assets/icons/fill/style.css">
   <link rel="stylesheet" href="./assets/icons/bold/style.css">
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="./assets/favicons/default.svg">
 
   <script>
     if (typeof tailwind !== 'undefined') {
@@ -224,49 +226,66 @@
   <!-- MAIN PROMOTIONAL CABINET -->
   <div class="jukebox-arch w-full max-w-6xl bg-chassisDark/95 backdrop-blur-md p-4 sm:p-6 md:p-8 relative">
 
-    <!-- TOP NAVIGATION BAR -->
-    <header class="flex flex-col md:flex-row items-center justify-between gap-4 pb-5 mb-8 border-b border-white/10 relative z-20">
-      <a href="#top" class="flex items-center gap-3 group">
-        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-neonPink to-neonPurple flex items-center justify-center shadow-[0_0_20px_rgba(255,42,133,0.6)] shrink-0">
-          <i class="ph-fill ph-vinyl-record text-2xl text-white animate-spin" style="animation-duration: 8s;"></i>
-        </div>
-        <div>
-          <span class="font-display text-2xl sm:text-3xl font-black tracking-wider text-white neon-text-pink block leading-none">
-            JUKEBOX
-          </span>
-          <span class="text-[11px] font-mono text-slate-400 tracking-wider block mt-1">MUSIC SELECTION SYSTEM</span>
-        </div>
-      </a>
-
-      <nav aria-label="Primary navigation" class="flex flex-wrap items-center justify-center gap-2 sm:gap-4 text-xs font-mono">
-        <a href="#features" class="px-3 py-1.5 rounded-xl text-slate-300 hover:text-neonCyan hover:bg-white/5 transition">FEATURES</a>
-        <a href="#interactive-demo" class="px-3 py-1.5 rounded-xl text-slate-300 hover:text-neonPink hover:bg-white/5 transition">LIVE DEMO</a>
-        <a href="#gallery" class="px-3 py-1.5 rounded-xl text-slate-300 hover:text-neonAmber hover:bg-white/5 transition">GALLERY</a>
-        <a href="#formats" class="px-3 py-1.5 rounded-xl text-slate-300 hover:text-neonCyan hover:bg-white/5 transition">FORMATS</a>
-      </nav>
-
-      <div class="flex flex-wrap items-center justify-center gap-2.5">
-        <span class="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-400/10 border border-amber-400/40 font-display text-[11px] font-bold tracking-wider text-amber-300">
-          <i class="ph-fill ph-sparkle"></i>
-          <span id="promo-slogan">UP TO 2,600 DISCS</span>
-        </span>
-        <a href="./demo" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-neonCyan/50 text-neonCyan font-display text-[11px] font-bold tracking-wider flex items-center gap-1.5 transition">
-          <i class="ph-bold ph-globe text-sm"></i>
-          <span>TRY ON WEB</span>
+    <!-- UNIFIED TOP NAVIGATION BAR -->
+    <header class="pb-5 mb-8 border-b border-white/10 relative z-20">
+      <div class="flex items-center justify-between gap-4">
+        <a href="index" class="flex items-center gap-3 group">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-neonPink to-neonPurple flex items-center justify-center shadow-[0_0_20px_rgba(255,42,133,0.6)] shrink-0">
+            <i class="ph-fill ph-vinyl-record text-2xl text-white animate-spin" style="animation-duration: 8s;"></i>
+          </div>
+          <div>
+            <span class="font-display text-2xl sm:text-3xl font-black tracking-wider text-white neon-text-pink block leading-none">
+              JUKEBOX
+            </span>
+            <span class="text-[11px] font-mono text-slate-400 tracking-wider block mt-1">MUSIC SELECTION SYSTEM</span>
+          </div>
         </a>
-        <a href="./Install Jukebox 26.0.exe" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-neonPink to-neonPurple hover:brightness-110 text-white font-display text-[11px] font-bold tracking-wider flex items-center gap-1.5 shadow-[0_0_16px_rgba(255,42,133,0.45)] transition">
-          <i class="ph-fill ph-windows-logo text-sm"></i>
-          <span>WINDOWS</span>
-        </a>
+
+        <!-- Desktop Navigation -->
+        <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-2 lg:gap-3 text-xs font-mono">
+          <a href="index" aria-current="page" class="px-3.5 py-2 rounded-xl bg-neonPink/15 border border-neonPink/50 text-white font-bold shadow-[0_0_12px_rgba(255,42,133,0.25)] transition">Home</a>
+          <a href="news" class="px-3.5 py-2 rounded-xl text-slate-300 hover:text-neonAmber hover:bg-white/5 transition">News</a>
+          <a href="labs" class="px-3.5 py-2 rounded-xl text-slate-300 hover:text-[#00f59b] hover:bg-white/5 transition">Labs</a>
+          <a href="demo" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl text-slate-300 hover:text-neonCyan hover:bg-white/5 inline-flex items-center gap-1.5 transition">
+            <span>Demo</span>
+            <i class="ph-bold ph-arrow-square-out text-sm"></i>
+          </a>
+          <a href="download" class="ml-1 px-4 py-2 rounded-xl bg-gradient-to-r from-neonPink to-neonPurple hover:brightness-110 text-white font-display text-[11px] font-bold tracking-wider inline-flex items-center gap-1.5 shadow-[0_0_18px_rgba(255,42,133,0.5)] transition">
+            <i class="ph-bold ph-download-simple text-sm"></i>
+            <span>Download</span>
+          </a>
+        </nav>
+
+        <!-- Mobile Hamburger Button -->
+        <button id="mobile-menu-btn" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-menu" class="md:hidden w-10 h-10 rounded-xl bg-white/5 border border-white/15 text-white flex items-center justify-center hover:border-neonCyan/60 transition">
+          <i id="mobile-menu-icon" class="ph-bold ph-list text-xl"></i>
+        </button>
       </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <nav id="mobile-menu" aria-label="Mobile navigation" class="hidden md:hidden mt-4 pt-4 border-t border-white/10 flex-col gap-2 text-xs font-mono">
+        <a href="index" aria-current="page" class="block px-3.5 py-2.5 rounded-xl bg-neonPink/15 border border-neonPink/50 text-white font-bold">Home</a>
+        <a href="news" class="block px-3.5 py-2.5 rounded-xl text-slate-300 hover:text-neonAmber hover:bg-white/5 transition">News</a>
+        <a href="labs" class="block px-3.5 py-2.5 rounded-xl text-slate-300 hover:text-[#00f59b] hover:bg-white/5 transition">Labs</a>
+        <a href="demo" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-300 hover:text-neonCyan hover:bg-white/5 transition">
+          <span>Demo</span>
+          <i class="ph-bold ph-arrow-square-out text-sm"></i>
+        </a>
+        <a href="download" class="mt-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-neonPink to-neonPurple text-white font-display text-xs font-bold tracking-wider shadow-[0_0_16px_rgba(255,42,133,0.45)]">
+          <i class="ph-bold ph-download-simple text-sm"></i>
+          <span>Download</span>
+        </a>
+      </nav>
     </header>
 
     <!-- HERO SECTION -->
     <section id="top" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center pb-10 mb-10 border-b border-white/10 relative z-20">
       <div class="lg:col-span-6 flex flex-col gap-5">
-        <div class="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-neonCyan/10 border border-neonCyan/40 text-neonCyan font-mono text-xs">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-          <span>OFFLINE-FIRST • ZERO SUBSCRIPTIONS • LOCAL &amp; WEB AUDIO</span>
+        <div class="lg:col-span-7 flex flex-col gap-5">
+          <div class="inline-flex items-center gap-2 self-start px-3.5 py-1.5 rounded-full bg-neonCyan/15 border border-neonCyan/50 text-neonCyan font-mono text-xs font-bold tracking-wider">
+            <i class="ph-fill ph-vinyl-record text-sm"></i>
+            <span>OFFLINE-FIRST • ZERO SUBSCRIPTIONS • 100% OPEN SOURCE</span>
+          </div>
         </div>
 
         <h1 class="font-display text-3xl sm:text-4xl md:text-5xl font-black tracking-wide text-white leading-tight">
@@ -274,19 +293,20 @@
         </h1>
 
         <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
-          Turn your local music library and web audio streams into an authentic neon-lit jukebox cabinet. Select up to <strong class="text-neonAmber">2,600 discs</strong> by alphanumeric code (<span class="font-mono text-neonCyan">A00–Z99</span>), spin a 33⅓ RPM turntable with a live spectrum visualizer, and share portable <span class="font-mono text-neonPink">JBX</span> playlists and <span class="font-mono text-neonAmber">JBT</span> themes.
+          Turn your local music library and web audio streams into an authentic neon-lit jukebox cabinet. Select up to <strong class="text-neonAmber">2,600 discs</strong> by alphanumeric code (<span class="font-mono text-neonCyan">A00–Z99</span>), spin a 33⅓ RPM turntable with a live spectrum visualizer, and share portable <span class="font-mono text-neonPink">JBX</span> playlists and <span class="font-mono text-neonAmber">JBT</span> themes — completely free and <a href="https://github.com/Ergitnoso/Jukebox" target="_blank" rel="noopener noreferrer" class="text-neonCyan hover:underline">100% Open Source</a>.
         </p>
 
         <!-- PRIMARY CTA BUTTONS -->
         <div class="flex flex-col sm:flex-row gap-3 pt-1">
-          <a href="./Install Jukebox 26.0.exe" target="_blank" rel="noopener noreferrer" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-neonPink to-neonPurple hover:brightness-110 text-white font-display text-xs sm:text-sm font-bold tracking-wider flex items-center justify-center gap-2.5 shadow-[0_0_24px_rgba(255,42,133,0.5)] transition transform active:scale-95">
+          <a href="download" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-neonPink to-neonPurple hover:brightness-110 text-white font-display text-xs sm:text-sm font-bold tracking-wider flex items-center justify-center gap-2.5 shadow-[0_0_24px_rgba(255,42,133,0.5)] transition transform active:scale-95">
             <i class="ph-fill ph-windows-logo text-xl"></i>
             <span>Download Jukebox for Windows</span>
           </a>
 
-          <a href="./demo" target="_blank" rel="noopener noreferrer" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-display text-xs sm:text-sm font-bold tracking-wider flex items-center justify-center gap-2.5 shadow-[0_0_24px_rgba(0,243,255,0.4)] transition transform active:scale-95">
+          <a href="demo" target="_blank" rel="noopener noreferrer" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-display text-xs sm:text-sm font-bold tracking-wider flex items-center justify-center gap-2.5 shadow-[0_0_24px_rgba(0,243,255,0.4)] transition transform active:scale-95">
             <i class="ph-bold ph-play-circle text-xl"></i>
-            <span>Try Jukebox on the Web</span>
+            <span>Try Jukebox Web</span>
+            <i class="ph-bold ph-arrow-square-out text-base"></i>
           </a>
         </div>
 
@@ -302,12 +322,12 @@
           </div>
           <div class="bg-[#080910] border border-white/10 rounded-2xl p-3 text-center">
             <span class="font-display text-lg sm:text-xl font-black text-neonPink neon-text-pink block">100%</span>
-            <span class="text-[11px] font-mono text-slate-400">LOCAL &amp; PRIVATE</span>
+            <span class="text-[11px] font-mono text-slate-400">OPEN SOURCE</span>
           </div>
         </div>
       </div>
 
-      <!-- HERO VISUAL: SCREENSHOT SLOT + INTERACTIVE TURNTABLE PREVIEW -->
+      <!-- HERO VISUAL: CABINET PREVIEW + LIVE JBT THEME SWITCHER -->
       <div class="lg:col-span-6">
         <div class="bg-chassisPanel/90 p-4 sm:p-5 rounded-3xl border border-neonCyan/30 shadow-[0_0_35px_rgba(0,243,255,0.14)]">
           <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-3">
@@ -315,7 +335,7 @@
               <i class="ph-fill ph-monitor-play text-base"></i>
               <span>JUKEBOX CABINET PREVIEW</span>
             </span>
-            <span class="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-neonAmber">33⅓ RPM • HIGH FIDELITY</span>
+            <span id="promo-slogan" class="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-neonAmber">UP TO 2,600 DISCS</span>
           </div>
 
           <div class="relative rounded-2xl overflow-hidden bg-[#080910] border border-white/10 aspect-video flex items-center justify-center">
@@ -331,8 +351,8 @@
                   <div class="w-3 h-3 rounded-full bg-[#080910]"></div>
                 </div>
               </div>
-              <p class="font-display text-xs font-bold text-neonCyan tracking-wider">JUKEBOX'S UI SCREENSHOT</p>
-              <p class="text-[11px] font-mono text-slate-400 mt-1">Full Jukebox interface showing the neon-framed cabinet, spinning 33⅓ RPM vinyl turntable, real-time frequency visualizer, alphanumeric keypad, and retro title-strip catalog</p>
+              <p class="font-display text-xs font-bold text-neonCyan tracking-wider">33⅓ RPM TURNTABLE &amp; CABINET</p>
+              <p class="text-[11px] font-mono text-slate-400 mt-1">Neon-framed jukebox with live spectrum visualizer and retro title strips</p>
             </div>
           </div>
 
@@ -340,7 +360,7 @@
           <div class="mt-4 pt-3.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
             <span class="text-[11px] font-mono text-slate-400 flex items-center gap-1.5">
               <i class="ph-fill ph-palette text-neonPink"></i>
-              <span>PREVIEW JBT THEMES LIVE:</span>
+              <span>PREVIEW JUKEBOX THEMES LIVE:</span>
             </span>
             <div class="flex flex-wrap items-center gap-1.5" id="theme-preview-buttons">
               <button type="button" data-preset="default" class="theme-preset-btn px-2.5 py-1 rounded-lg bg-neonPink/20 border border-neonPink text-white font-mono text-[11px] font-bold transition">Default Neon</button>
@@ -549,7 +569,7 @@
           </div>
           <h3 class="font-display text-base font-bold text-white">Adaptive &amp; Reduced UI Mode</h3>
           <p class="text-xs text-slate-300 leading-relaxed">
-            In vertical or narrow windows, Jukebox switches to a compact no-scroll Reduced Mode with a floating bottom navigation dock and volume popover ...or lock your preferred layout in Settings.
+            In vertical or narrow windows, Jukebox switches to a compact no-scroll Reduced Mode with a floating bottom navigation dock and volume popover — or lock your preferred layout in Settings.
           </p>
         </article>
 
@@ -558,9 +578,9 @@
           <div class="w-11 h-11 rounded-2xl bg-neonCyan/15 border border-neonCyan/50 flex items-center justify-center text-neonCyan">
             <i class="ph-fill ph-translate text-2xl"></i>
           </div>
-          <h3 class="font-display text-base font-bold text-white">Multi-Language Ready</h3>
+          <h3 class="font-display text-base font-bold text-white">Multi-Language Ready (Windows)</h3>
           <p class="text-xs text-slate-300 leading-relaxed">
-            Choose your language right from the start or switch it anytime in Settings, the entire interface, including menus and notifications, updates instantly.
+            Full multi-language support across 9 languages is available in <strong class="text-neonCyan">Jukebox for Windows</strong>. Choose your language right from the start or switch it anytime in Settings — menus and notifications update instantly.
           </p>
         </article>
 
@@ -571,87 +591,32 @@
           </div>
           <h3 class="font-display text-base font-bold text-white">100% Local &amp; Safe Cleanup</h3>
           <p class="text-xs text-slate-300 leading-relaxed">
-            Your catalog, playlists, and themes are saved right on your device, with no cloud required. Deleting discs or playlists only removes them from Jukebox, your original music files are never touched.
+            Your catalog, playlists, and themes are saved right on your device, with no cloud required. Deleting discs or playlists only removes them from Jukebox — your original music files are never touched.
           </p>
         </article>
-      </div>
-    </section>
 
-    <!-- SCREENSHOT GALLERY SECTION -->
-    <section id="gallery" class="pb-10 mb-10 border-b border-white/10 relative z-20">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
-        <div>
-          <span class="text-[11px] font-mono uppercase tracking-widest text-neonAmber">VISUAL SHOWCASE</span>
-          <h2 class="font-display text-2xl sm:text-3xl font-black text-white mt-1">INSIDE THE <span class="text-neonPink neon-text-pink">CABINET</span></h2>
-        </div>
-        <p class="text-xs font-mono text-slate-400">
-          Explore the full desktop cabinet, theme studio, and compact reduced mode.
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-        <!-- Picture 1 -->
-        <figure class="bg-chassisPanel/90 rounded-3xl border border-white/10 p-3.5 flex flex-col gap-3">
-          <div class="relative rounded-2xl overflow-hidden bg-[#080910] border border-white/10 aspect-[16/10] flex items-center justify-center">
-            <img
-              src="./assets/pictures/jukebox-playlists.png"
-              alt="Jukebox Playlists panel displaying saved playlists with disc counts, active playback status, and play, edit, export, and delete action buttons."
-              class="w-full h-full object-cover"
-              onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('flex');"
-            />
-            <div class="hidden flex-col items-center justify-center text-center p-4 w-full h-full">
-              <i class="ph-fill ph-music-notes text-3xl text-neonPink mb-2"></i>
-              <span class="font-display text-[11px] font-bold text-white">CATALOG &amp; PLAYLISTS</span>
-              <span class="text-[10px] font-mono text-slate-400 mt-1">Jukebox Playlists panel displaying saved playlists with disc counts, active playback status, and play, edit, export, and delete action buttons.</span>
+        <!-- Feature 10: 100% Open Source Banner Card -->
+        <article class="feature-card md:col-span-2 lg:col-span-3 rounded-3xl p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-neonCyan/30">
+          <div class="flex items-start gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-neonPink/15 border border-neonPink/50 flex items-center justify-center text-neonPink shrink-0">
+              <i class="ph-bold ph-code text-2xl"></i>
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <h3 class="font-display text-base font-bold text-white">100% Open Source &amp; Transparent</h3>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 font-mono text-[10px] font-bold text-emerald-300">ZERO TELEMETRY</span>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed max-w-2xl">
+                Jukebox is completely free and open-source software. Inspect every line of code, build from source, report issues, or contribute new translations and features directly on GitHub.
+              </p>
             </div>
           </div>
-          <figcaption class="px-1">
-            <h3 class="font-display text-sm font-bold text-white">Playlists Panel</h3>
-            <p class="text-xs text-slate-400 mt-1">Build, filter, and loop custom mixes with sequential or shuffle playback and shareable JBX playlist files.</p>
-          </figcaption>
-        </figure>
-
-        <!-- Picture 2 -->
-        <figure class="bg-chassisPanel/90 rounded-3xl border border-white/10 p-3.5 flex flex-col gap-3">
-          <div class="relative rounded-2xl overflow-hidden bg-[#080910] border border-white/10 aspect-[16/10] flex items-center justify-center">
-            <img
-              src="./assets/pictures/jukebox-theme-editor.png"
-              alt="Jukebox Theme Editor modal displaying 8 live color pickers for neon accents, cabinet backgrounds, and JBT theme export and import controls."
-              class="w-full h-full object-cover"
-              onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('flex');"
-            />
-            <div class="hidden flex-col items-center justify-center text-center p-4 w-full h-full">
-              <i class="ph-fill ph-palette text-3xl text-neonCyan mb-2"></i>
-              <span class="font-display text-[11px] font-bold text-white">THEME STUDIO</span>
-              <span class="text-[10px] font-mono text-slate-400 mt-1">Jukebox Theme Editor modal displaying 8 live color pickers for neon accents, cabinet backgrounds, and JBT theme export and import controls.</span>
-            </div>
-          </div>
-          <figcaption class="px-1">
-            <h3 class="font-display text-sm font-bold text-white">Live Theme Customization</h3>
-            <p class="text-xs text-slate-400 mt-1">Tune every neon and chassis color with instant preview and shareable JBT theme files.</p>
-          </figcaption>
-        </figure>
-
-        <!-- Picture 3 -->
-        <figure class="bg-chassisPanel/90 rounded-3xl border border-white/10 p-3.5 flex flex-col gap-3">
-          <div class="relative rounded-2xl overflow-hidden bg-[#080910] border border-white/10 aspect-[16/10] flex items-center justify-center">
-            <img
-              src="./assets/pictures/jukebox-reduced-mode.png"
-              alt="Jukebox Reduced UI mode in a narrow vertical window showing the centered vinyl turntable, transport controls, volume popover, and floating bottom dock."
-              class="w-full h-full object-cover"
-              onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('flex');"
-            />
-            <div class="hidden flex-col items-center justify-center text-center p-4 w-full h-full">
-              <i class="ph-fill ph-layout text-3xl text-neonAmber mb-2"></i>
-              <span class="font-display text-[11px] font-bold text-white">REDUCED UI MODE</span>
-              <span class="text-[10px] font-mono text-slate-400 mt-1">Jukebox Reduced UI mode in a narrow vertical window showing the centered vinyl turntable, transport controls, volume popover, and floating bottom dock.</span>
-            </div>
-          </div>
-          <figcaption class="px-1">
-            <h3 class="font-display text-sm font-bold text-white">Adaptive Reduced Mode</h3>
-            <p class="text-xs text-slate-400 mt-1">Fits tall or side-by-side windows cleanly with zero scroll and quick drawer tabs.</p>
-          </figcaption>
-        </figure>
+          <a href="https://github.com/Ergitnoso/Jukebox" target="_blank" rel="noopener noreferrer" class="shrink-0 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-neonCyan/50 text-neonCyan font-display text-xs font-bold tracking-wider inline-flex items-center gap-2 transition">
+            <i class="ph-bold ph-git-branch text-base"></i>
+            <span>View on GitHub</span>
+            <i class="ph-bold ph-arrow-square-out text-sm"></i>
+          </a>
+        </article>
       </div>
     </section>
 
@@ -724,138 +689,53 @@
         READY TO SPIN YOUR <span class="text-neonPink neon-text-pink">COLLECTION</span>?
       </h2>
       <p class="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto mt-2 mb-6">
-        Install the native Windows app for local filesystem integration, or launch Jukebox straight in your browser right now.
+        Install the native Windows app for full local filesystem integration and 9 languages, or launch Jukebox straight in your browser right now.
       </p>
 
       <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
-        <a href="./Install Jukebox 26.0.exe" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-gradient-to-r from-neonPink to-neonPurple hover:brightness-110 text-white font-display text-xs sm:text-sm font-bold tracking-wider flex items-center justify-center gap-2.5 shadow-[0_0_24px_rgba(255,42,133,0.5)] transition transform active:scale-95">
+        <a href="download" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-gradient-to-r from-neonPink to-neonPurple hover:brightness-110 text-white font-display text-xs sm:text-sm font-bold tracking-wider flex items-center justify-center gap-2.5 shadow-[0_0_24px_rgba(255,42,133,0.5)] transition transform active:scale-95">
           <i class="ph-fill ph-windows-logo text-xl"></i>
           <span>Download Jukebox for Windows</span>
         </a>
 
-        <a href="./demo" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-display text-xs sm:text-sm font-bold tracking-wider flex items-center justify-center gap-2.5 shadow-[0_0_24px_rgba(0,243,255,0.4)] transition transform active:scale-95">
+        <a href="demo" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-display text-xs sm:text-sm font-bold tracking-wider flex items-center justify-center gap-2.5 shadow-[0_0_24px_rgba(0,243,255,0.4)] transition transform active:scale-95">
           <i class="ph-bold ph-play-circle text-xl"></i>
-          <span>Try Jukebox on the Web</span>
+          <span>Try Jukebox Web</span>
+          <i class="ph-bold ph-arrow-square-out text-base"></i>
         </a>
       </div>
     </section>
 
-    <!-- FOOTER -->
-    <footer class="mt-8 pt-5 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono text-slate-400 relative z-20">
-      <div class="flex items-center gap-2">
-        <i class="ph-fill ph-vinyl-record text-neonPink text-base"></i>
-        <span>JUKEBOX — MUSIC SELECTION SYSTEM</span>
-      </div>
-      <div class="flex items-center gap-4">
-        <a href="./Install Jukebox 26.0.exe" target="_blank" rel="noopener noreferrer" class="hover:text-neonPink transition">Download for Windows</a>
-        <a href="./demo" target="_blank" rel="noopener noreferrer" class="hover:text-neonCyan transition">Web Edition</a>
+    <!-- SHARED FOOTER -->
+    <footer class="mt-8 pt-6 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-mono text-slate-400 relative z-20">
+      <a href="index" class="flex items-center gap-2.5 hover:text-white transition">
+        <i class="ph-fill ph-vinyl-record text-neonPink text-lg"></i>
+        <span class="font-display font-bold tracking-wider text-white">JUKEBOX</span>
+        <span class="hidden sm:inline text-slate-500">— MUSIC SELECTION SYSTEM</span>
+      </a>
+      <div class="flex flex-wrap items-center justify-center gap-4">
+        <a href="index" class="hover:text-neonPink transition">Home</a>
+        <a href="news" class="hover:text-neonAmber transition">News</a>
+        <a href="labs" class="hover:text-[#00f59b] transition">Labs</a>
+        <a href="demo" target="_blank" rel="noopener noreferrer" class="hover:text-neonCyan inline-flex items-center gap-1 transition">
+          <span>Demo</span>
+          <i class="ph-bold ph-arrow-square-out text-xs"></i>
+        </a>
+        <a href="download" class="hover:text-neonPink transition">Download</a>
+        <a href="https://github.com/Ergitnoso/Jukebox" target="_blank" rel="noopener noreferrer" class="text-slate-300 hover:text-white inline-flex items-center gap-1.5 transition">
+          <i class="ph-bold ph-git-branch text-neonPink"></i>
+          <span>GitHub</span>
+          <i class="ph-bold ph-arrow-square-out text-xs"></i>
+        </a>
       </div>
     </footer>
   </div>
 
+  <script src="./main.js"></script>
   <script>
     // =========================================================================
-    // PROMO INTERACTIVE SLOGAN, THEME PRESET SWITCHER & DEMO KEYPAD
+    // HOME INTERACTIVE DEMO KEYPAD & VISUALIZER
     // =========================================================================
-    const PROMO_SLOGANS = [
-      'FREE PLAY',
-      'UP TO 2,600 DISCS',
-      'HIGH FIDELITY',
-      'DIGITAL SOUND',
-      'ALWAYS PLAYING',
-      'BUILT TO PLAY'
-    ];
-    let sloganIdx = 0;
-    const sloganEl = document.getElementById('promo-slogan');
-    if (sloganEl) {
-      setInterval(() => {
-        sloganIdx = (sloganIdx + 1) % PROMO_SLOGANS.length;
-        sloganEl.textContent = PROMO_SLOGANS[sloganIdx];
-      }, 3200);
-    }
-
-    const THEME_PRESETS = {
-      default: {
-        neonPink: '#ff2a85',
-        neonCyan: '#00f3ff',
-        neonAmber: '#ffb703',
-        neonPurple: '#b5179e',
-        chassisDark: '#0b0c14',
-        chassisPanel: '#141625',
-        bgBase: '#07080d',
-        textPrimary: '#f1f5f9'
-      },
-      sunset: {
-        neonPink: '#ff5e5b',
-        neonCyan: '#ffbe0b',
-        neonAmber: '#fb5607',
-        neonPurple: '#8338ec',
-        chassisDark: '#120b18',
-        chassisPanel: '#1d1226',
-        bgBase: '#09050d',
-        textPrimary: '#fff8f0'
-      },
-      emerald: {
-        neonPink: '#00f5d4',
-        neonCyan: '#00bbf9',
-        neonAmber: '#fee440',
-        neonPurple: '#007f5f',
-        chassisDark: '#071412',
-        chassisPanel: '#0e211e',
-        bgBase: '#040a09',
-        textPrimary: '#ecfdf5'
-      },
-      gold: {
-        neonPink: '#f59e0b',
-        neonCyan: '#fde68a',
-        neonAmber: '#fbbf24',
-        neonPurple: '#b45309',
-        chassisDark: '#14110b',
-        chassisPanel: '#1f1a12',
-        bgBase: '#0a0805',
-        textPrimary: '#fef3c7'
-      }
-    };
-
-    function hexToRgbTriplet(hex) {
-      const clean = hex.replace('#', '');
-      const r = parseInt(clean.slice(0, 2), 16);
-      const g = parseInt(clean.slice(2, 4), 16);
-      const b = parseInt(clean.slice(4, 6), 16);
-      return `${r} ${g} ${b}`;
-    }
-
-    let currentVisualizerColors = {
-      cyan: THEME_PRESETS.default.neonCyan,
-      purple: THEME_PRESETS.default.neonPurple,
-      pink: THEME_PRESETS.default.neonPink
-    };
-
-    function applyPromoTheme(presetKey) {
-      const colors = THEME_PRESETS[presetKey] || THEME_PRESETS.default;
-      Object.entries(colors).forEach(([key, val]) => {
-        document.documentElement.style.setProperty(`--theme-${key}`, val);
-        document.documentElement.style.setProperty(`--theme-${key}-rgb`, hexToRgbTriplet(val));
-      });
-      currentVisualizerColors = {
-        cyan: colors.neonCyan,
-        purple: colors.neonPurple,
-        pink: colors.neonPink
-      };
-
-      document.querySelectorAll('.theme-preset-btn').forEach(btn => {
-        const active = btn.dataset.preset === presetKey;
-        btn.className = active
-          ? 'theme-preset-btn px-2.5 py-1 rounded-lg bg-neonPink/20 border border-neonPink text-white font-mono text-[11px] font-bold transition'
-          : 'theme-preset-btn px-2.5 py-1 rounded-lg bg-white/5 border border-white/15 text-slate-300 hover:text-white font-mono text-[11px] transition';
-      });
-    }
-
-    document.querySelectorAll('.theme-preset-btn').forEach(btn => {
-      btn.addEventListener('click', () => applyPromoTheme(btn.dataset.preset));
-    });
-
-    // Interactive Demo Tracks & Keypad
     const DEMO_TRACKS = [
       { code: 'A01', title: 'Midnight Drive', artist: 'The Velvet Echoes', source: 'LOCAL FILE', duration: '03:42', color: '#00f3ff' },
       { code: 'B02', title: 'Neon Boulevard', artist: 'Synthwave Radio', source: 'WEB AUDIO', duration: '04:15', color: '#ff2a85' },
@@ -1021,6 +901,11 @@
       const gap = 3 * window.devicePixelRatio;
       const barWidth = (width - gap * (barCount - 1)) / barCount;
       const t = performance.now() / (demoState.isPlaying ? 180 : 700);
+      const palette = window.currentVisualizerColors || {
+        cyan: '#00f3ff',
+        purple: '#b5179e',
+        pink: '#ff2a85'
+      };
 
       for (let i = 0; i < barCount; i++) {
         const val = demoState.isPlaying
@@ -1032,9 +917,9 @@
         const y = height - barHeight;
 
         const gradient = demoCtx.createLinearGradient(0, height, 0, 0);
-        gradient.addColorStop(0, currentVisualizerColors.cyan);
-        gradient.addColorStop(0.55, currentVisualizerColors.purple);
-        gradient.addColorStop(1, currentVisualizerColors.pink);
+        gradient.addColorStop(0, palette.cyan);
+        gradient.addColorStop(0.55, palette.purple);
+        gradient.addColorStop(1, palette.pink);
 
         demoCtx.fillStyle = gradient;
         demoCtx.beginPath();

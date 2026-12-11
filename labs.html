@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jukebox Labs: Test the future of Jukebox first</title>
+  <!-- Tailwind CSS -->
+  <script src="./assets/js/tailwindcss.js"></script>
+  <!-- Fonts -->
+  <link rel="stylesheet" href="./assets/fonts/fonts.css">
+  <!-- Phosphor Icons -->
+  <link rel="stylesheet" href="./assets/icons/fill/style.css">
+  <link rel="stylesheet" href="./assets/icons/bold/style.css">
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="./assets/favicons/labs.svg">
+
+  <script>
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              display: ['Orbitron', 'sans-serif'],
+              mono: ['Share Tech Mono', 'monospace'],
+            },
+            colors: {
+              neonPink: 'rgb(var(--theme-neonPink-rgb) / <alpha-value>)',
+              neonCyan: 'rgb(var(--theme-neonCyan-rgb) / <alpha-value>)',
+              neonAmber: 'rgb(var(--theme-neonAmber-rgb) / <alpha-value>)',
+              neonPurple: 'rgb(var(--theme-neonPurple-rgb) / <alpha-value>)',
+              chassisDark: 'rgb(var(--theme-chassisDark-rgb) / <alpha-value>)',
+              chassisPanel: 'rgb(var(--theme-chassisPanel-rgb) / <alpha-value>)',
+            }
+          }
+        }
+      };
+    }
+  </script>
+
+  <style>
+    :root {
+      --theme-neonPink: #ff2a85;
+      --theme-neonPink-rgb: 255 42 133;
+      --theme-neonCyan: #00f3ff;
+      --theme-neonCyan-rgb: 0 243 255;
+      --theme-neonAmber: #ffb703;
+      --theme-neonAmber-rgb: 255 183 3;
+      --theme-neonPurple: #b5179e;
+      --theme-neonPurple-rgb: 181 23 158;
+      --theme-labsMint: #00f59b;
+      --theme-labsMint-rgb: 0 245 155;
+      --theme-labsBlue: #0084ff;
+      --theme-labsBlue-rgb: 0 132 255;
+      --theme-chassisDark: #0b0c14;
+      --theme-chassisDark-rgb: 11 12 20;
+      --theme-chassisPanel: #141625;
+      --theme-chassisPanel-rgb: 20 22 37;
+      --theme-bgBase: #07080d;
+      --theme-bgBase-rgb: 7 8 13;
+      --theme-textPrimary: #f1f5f9;
+      --theme-textPrimary-rgb: 241 245 249;
+    }
+
+    body {
+      background-color: var(--theme-bgBase);
+      background-image:
+        radial-gradient(circle at 18% 15%, rgb(var(--theme-labsMint-rgb) / 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 85% 75%, rgb(var(--theme-labsBlue-rgb) / 0.16) 0%, transparent 45%),
+        linear-gradient(180deg, var(--theme-bgBase) 0%, #05060a 100%);
+      color: var(--theme-textPrimary);
+      overflow-x: hidden;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    .jukebox-arch {
+      border-radius: 2.5rem 2.5rem 1.25rem 1.25rem;
+      box-shadow:
+        0 0 25px rgb(var(--theme-labsMint-rgb) / 0.32),
+        0 0 60px rgb(var(--theme-labsBlue-rgb) / 0.22),
+        inset 0 0 25px rgb(var(--theme-labsMint-rgb) / 0.16);
+      border: 3px solid var(--theme-labsMint);
+      position: relative;
+    }
+
+    .jukebox-arch::before {
+      content: '';
+      position: absolute;
+      inset: 6px;
+      border-radius: 2.1rem 2.1rem 1rem 1rem;
+      border: 2px solid rgb(var(--theme-labsBlue-rgb) / 0.65);
+      box-shadow: 0 0 15px rgb(var(--theme-labsBlue-rgb) / 0.35), inset 0 0 12px rgb(var(--theme-labsMint-rgb) / 0.18);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .neon-text-pink {
+      text-shadow: 0 0 8px rgb(var(--theme-neonPink-rgb) / 0.8), 0 0 20px rgb(var(--theme-neonPink-rgb) / 0.5);
+    }
+
+    .neon-text-cyan {
+      text-shadow: 0 0 8px rgb(var(--theme-neonCyan-rgb) / 0.8), 0 0 20px rgb(var(--theme-neonCyan-rgb) / 0.5);
+    }
+
+    .neon-text-labs {
+      text-shadow: 0 0 8px rgb(var(--theme-labsMint-rgb) / 0.8), 0 0 20px rgb(var(--theme-labsBlue-rgb) / 0.55);
+    }
+
+    .feature-card {
+      background: rgb(var(--theme-chassisPanel-rgb) / 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-2px);
+      border-color: rgb(var(--theme-labsMint-rgb) / 0.5);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 0 20px rgb(var(--theme-labsBlue-rgb) / 0.16);
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f111c;
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #333958;
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--theme-labsMint);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-2 sm:p-4 md:p-6 antialiased selection:bg-[#00f59b]/30 selection:text-white">
+
+  <div class="jukebox-arch w-full max-w-6xl bg-chassisDark/95 backdrop-blur-md p-4 sm:p-6 md:p-8 relative">
+
+    <!-- UNIFIED TOP NAVIGATION BAR -->
+    <header class="pb-5 mb-8 border-b border-white/10 relative z-20">
+      <div class="flex items-center justify-between gap-4">
+        <a href="index" class="flex items-center gap-3 group">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#00f59b] to-[#0084ff] flex items-center justify-center shadow-[0_0_20px_rgba(0,245,155,0.5)] shrink-0">
+            <i class="ph-fill ph-vinyl-record text-2xl text-white animate-spin" style="animation-duration: 8s;"></i>
+          </div>
+          <div>
+            <span class="font-display text-2xl sm:text-3xl font-black tracking-wider text-white neon-text-labs block leading-none">
+              JUKEBOX
+            </span>
+            <span class="text-[11px] font-mono text-slate-400 tracking-wider block mt-1">MUSIC SELECTION SYSTEM</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-2 lg:gap-3 text-xs font-mono">
+          <a href="index" class="px-3.5 py-2 rounded-xl text-slate-300 hover:text-neonPink hover:bg-white/5 transition">Home</a>
+          <a href="news" class="px-3.5 py-2 rounded-xl text-slate-300 hover:text-neonAmber hover:bg-white/5 transition">News</a>
+          <a href="labs" aria-current="page" class="px-3.5 py-2 rounded-xl bg-[#00f59b]/15 border border-[#00f59b]/60 text-[#00f59b] font-bold shadow-[0_0_12px_rgba(0,245,155,0.22)] transition">Labs</a>
+          <a href="demo" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl text-slate-300 hover:text-neonCyan hover:bg-white/5 inline-flex items-center gap-1.5 transition">
+            <span>Demo</span>
+            <i class="ph-bold ph-arrow-square-out text-sm"></i>
+          </a>
+          <a href="download" class="ml-1 px-4 py-2 rounded-xl bg-gradient-to-r from-neonPink to-neonPurple hover:brightness-110 text-white font-display text-[11px] font-bold tracking-wider inline-flex items-center gap-1.5 shadow-[0_0_18px_rgba(255,42,133,0.5)] transition">
+            <i class="ph-bold ph-download-simple text-sm"></i>
+            <span>Download</span>
+          </a>
+        </nav>
+
+        <!-- Mobile Hamburger Button -->
+        <button id="mobile-menu-btn" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-menu" class="md:hidden w-10 h-10 rounded-xl bg-white/5 border border-white/15 text-white flex items-center justify-center hover:border-[#00f59b]/60 transition">
+          <i id="mobile-menu-icon" class="ph-bold ph-list text-xl"></i>
+        </button>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <nav id="mobile-menu" aria-label="Mobile navigation" class="hidden md:hidden mt-4 pt-4 border-t border-white/10 flex-col gap-2 text-xs font-mono">
+        <a href="index" class="block px-3.5 py-2.5 rounded-xl text-slate-300 hover:text-neonPink hover:bg-white/5 transition">Home</a>
+        <a href="news" class="block px-3.5 py-2.5 rounded-xl text-slate-300 hover:text-neonAmber hover:bg-white/5 transition">News</a>
+        <a href="labs" aria-current="page" class="block px-3.5 py-2.5 rounded-xl bg-[#00f59b]/15 border border-[#00f59b]/60 text-[#00f59b] font-bold">Labs</a>
+        <a href="demo" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-300 hover:text-neonCyan hover:bg-white/5 transition">
+          <span>Demo</span>
+          <i class="ph-bold ph-arrow-square-out text-sm"></i>
+        </a>
+        <a href="download" class="mt-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-neonPink to-neonPurple text-white font-display text-xs font-bold tracking-wider shadow-[0_0_16px_rgba(255,42,133,0.45)]">
+          <i class="ph-bold ph-download-simple text-sm"></i>
+          <span>Download</span>
+        </a>
+      </nav>
+    </header>
+
+    <!-- LABS HERO -->
+    <section class="pb-10 mb-10 border-b border-white/10 relative z-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 flex flex-col gap-5">
+          <div class="inline-flex items-center gap-2 self-start px-3.5 py-1.5 rounded-full bg-[#00f59b]/15 border border-[#00f59b]/50 text-[#00f59b] font-mono text-xs font-bold tracking-wider">
+            <i class="ph-fill ph-flask text-sm"></i>
+            <span>JUKEBOX LABS • EXPERIMENTAL BUILDS &amp; RC</span>
+          </div>
+
+          <h1 class="font-display text-3xl sm:text-4xl md:text-5xl font-black tracking-wide text-white leading-tight">
+            TEST THE FUTURE OF <span class="bg-gradient-to-r from-[#00f59b] to-[#0084ff] bg-clip-text text-transparent neon-text-labs">JUKEBOX</span> FIRST
+          </h1>
+
+          <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+            <strong class="text-white">Jukebox Labs</strong> is the pre-release testing channel for curious listeners and contributors. Preview upcoming features, UI refinements, and more early through experimental builds and release candidates before they release on the Stable channel.
+          </p>
+
+          <!-- Channel Legend -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div class="bg-[#080910] border border-[#0084ff]/40 rounded-2xl p-4">
+              <div class="flex items-center gap-2 mb-1.5">
+                <span class="font-display text-xs font-bold text-white">EXPERIMENTAL BUILDS</span>
+              </div>
+              <p class="text-xs text-slate-400 leading-relaxed">
+                Active development snapshots with bleeding-edge features. May contain rough edges or work-in-progress UI.
+              </p>
+            </div>
+            <div class="bg-[#080910] border border-[#00f59b]/35 rounded-2xl p-4">
+              <div class="flex items-center gap-2 mb-1.5">
+                <span class="font-display text-xs font-bold text-white">RELEASE CANDIDATES</span>
+              </div>
+              <p class="text-xs text-slate-400 leading-relaxed">
+                Feature-complete builds undergoing final polish and verification right before a Stable release.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- LATEST LABS RELEASE CARD -->
+        <div class="lg:col-span-5">
+          <div class="bg-chassisPanel/95 rounded-3xl border-2 border-[#00f59b]/50 p-5 sm:p-6 shadow-[0_0_35px_rgba(0,245,155,0.16)] flex flex-col gap-4">
+            <div class="flex items-center justify-between text-[11px] font-mono">
+              <span class="text-[#00f59b] flex items-center gap-1.5 font-bold">
+                <span class="w-2 h-2 rounded-full bg-[#00f59b] animate-ping"></span>
+                <span>LATEST LABS BUILD</span>
+              </span>
+              <span id="labs-latest-type" class="px-2.5 py-0.5 rounded-full bg-[#00f59b]/15 border border-[#00f59b]/40 text-[#00f59b] font-bold">DETECTING...</span>
+            </div>
+
+            <div>
+              <div id="labs-latest-version" class="font-display text-2xl sm:text-3xl font-black text-white tracking-wider">Loading...</div>
+              <p id="labs-latest-date" class="text-xs font-mono text-slate-400 mt-1">Checking GitHub Releases...</p>
+            </div>
+
+            <div id="labs-latest-notes" class="bg-[#080910] border border-white/10 rounded-2xl p-3.5 max-h-44 overflow-y-auto text-xs text-slate-300">
+              Fetching release notes...
+            </div>
+
+            <div id="labs-latest-assets" class="flex flex-col gap-2.5">
+              <a id="labs-primary-download" href="https://github.com/Ergitnoso/Jukebox/releases" target="_blank" rel="noopener noreferrer" class="w-full px-5 py-3.5 rounded-2xl bg-gradient-to-r from-[#00f59b] to-[#0084ff] hover:brightness-110 text-slate-950 font-display text-xs sm:text-sm font-bold tracking-wider flex items-center justify-center gap-2 shadow-[0_0_22px_rgba(0,245,155,0.4)] transition">
+                <i class="ph-bold ph-download-simple text-lg"></i>
+                <span>Download Latest Labs Build</span>
+              </a>
+            </div>
+
+            <p id="labs-fallback-note" class="hidden text-[11px] font-mono text-[#00f59b] flex items-center gap-1.5">
+              <i class="ph-bold ph-warning"></i>
+              <span>GitHub API rate limit reached — showing reference Labs build.</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RECENT LABS RELEASES LIST -->
+    <section class="pb-10 mb-10 border-b border-white/10 relative z-20">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+        <div>
+          <span class="text-[11px] font-mono uppercase tracking-widest text-[#00f59b]">PRE-RELEASE ARCHIVE</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-black text-white mt-1">RECENT <span class="bg-gradient-to-r from-[#00f59b] to-[#0084ff] bg-clip-text text-transparent neon-text-labs">LABS</span> RELEASES</h2>
+        </div>
+        <a href="news" class="text-xs font-mono text-neonCyan hover:underline inline-flex items-center gap-1.5">
+          <span>View all releases in News</span>
+          <i class="ph-bold ph-arrow-right"></i>
+        </a>
+      </div>
+
+      <div id="labs-history-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="feature-card rounded-3xl p-6 text-center font-mono text-xs text-slate-400 md:col-span-2">
+          Loading pre-releases from GitHub...
+        </div>
+      </div>
+    </section>
+
+    <!-- FEEDBACK & COMMUNITY (OPEN SOURCE) -->
+    <section class="bg-chassisPanel/90 rounded-3xl border border-[#00f59b]/40 p-6 sm:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 shadow-[0_0_30px_rgba(0,132,255,0.16)] relative z-20">
+      <div class="max-w-2xl">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/15 text-[#00f59b] font-mono text-[11px] mb-3">
+          <i class="ph-bold ph-bug"></i>
+          <span>OPEN SOURCE COMMUNITY FEEDBACK</span>
+        </div>
+        <h2 class="font-display text-2xl sm:text-3xl font-black text-white">
+          FOUND A BUG OR HAVE AN <span class="bg-gradient-to-r from-[#00f59b] to-[#0084ff] bg-clip-text text-transparent neon-text-labs">IDEA</span>?
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
+          Because Jukebox is 100% Open Source, anyone can report bugs, share crash logs, request new features, or help shape upcoming releases directly on GitHub Issues. Your feedback on Labs builds goes straight into the next Stable version.
+        </p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3 shrink-0 w-full lg:w-auto">
+        <a href="https://github.com/Ergitnoso/Jukebox/issues" target="_blank" rel="noopener noreferrer" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-[#00f59b] to-[#0084ff] hover:brightness-110 text-slate-950 font-display text-xs font-bold tracking-wider flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(0,245,155,0.4)] transition">
+          <i class="ph-bold ph-chat-centered-text text-lg"></i>
+          <span>Report Issue on GitHub</span>
+          <i class="ph-bold ph-arrow-square-out text-sm"></i>
+        </a>
+        <a href="download" class="px-5 py-3.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/15 text-white font-display text-xs font-bold tracking-wider flex items-center justify-center gap-2 transition">
+          <i class="ph-bold ph-shield-check text-lg text-[#00f59b]"></i>
+          <span>Prefer Stable?</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- SHARED FOOTER -->
+    <footer class="mt-8 pt-6 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-mono text-slate-400 relative z-20">
+      <a href="index" class="flex items-center gap-2.5 hover:text-white transition">
+        <i class="ph-fill ph-vinyl-record text-neonPink text-lg"></i>
+        <span class="font-display font-bold tracking-wider text-white">JUKEBOX</span>
+        <span class="hidden sm:inline text-slate-500">— MUSIC SELECTION SYSTEM</span>
+      </a>
+      <div class="flex flex-wrap items-center justify-center gap-4">
+        <a href="index" class="hover:text-neonPink transition">Home</a>
+        <a href="news" class="hover:text-neonAmber transition">News</a>
+        <a href="labs" class="hover:text-[#00f59b] transition">Labs</a>
+        <a href="demo" target="_blank" rel="noopener noreferrer" class="hover:text-neonCyan inline-flex items-center gap-1 transition">
+          <span>Demo</span>
+          <i class="ph-bold ph-arrow-square-out text-xs"></i>
+        </a>
+        <a href="download" class="hover:text-neonPink transition">Download</a>
+        <a href="https://github.com/Ergitnoso/Jukebox" target="_blank" rel="noopener noreferrer" class="text-slate-300 hover:text-white inline-flex items-center gap-1.5 transition">
+          <i class="ph-bold ph-git-branch text-neonPink"></i>
+          <span>GitHub</span>
+          <i class="ph-bold ph-arrow-square-out text-xs"></i>
+        </a>
+      </div>
+    </footer>
+  </div>
+
+  <script src="./main.js"></script>
+  <script>
+    (function () {
+      document.addEventListener('DOMContentLoaded', async () => {
+        const {
+          fetchGitHubReleases,
+          isLabsRelease,
+          compareVersionTagsDesc,
+          parseVersion,
+          getDownloadAsset,
+          formatReleaseDate,
+          formatBytes,
+          renderMarkdownBasic,
+          escapeHtml
+        } = window.JukeboxApp;
+
+        const { releases, fromFallback } = await fetchGitHubReleases();
+        if (fromFallback) {
+          document.getElementById('labs-fallback-note').classList.remove('hidden');
+        }
+
+        const labsReleases = releases
+          .filter((r) => isLabsRelease(r))
+          .sort((a, b) => compareVersionTagsDesc(a.tag_name || a.name, b.tag_name || b.name));
+
+        const versionEl = document.getElementById('labs-latest-version');
+        const typeEl = document.getElementById('labs-latest-type');
+        const dateEl = document.getElementById('labs-latest-date');
+        const notesEl = document.getElementById('labs-latest-notes');
+        const assetsEl = document.getElementById('labs-latest-assets');
+        const historyEl = document.getElementById('labs-history-list');
+
+        if (labsReleases.length === 0) {
+          versionEl.textContent = 'No Active Labs Build';
+          typeEl.textContent = 'ALL CAUGHT UP';
+          dateEl.textContent = 'All recent releases are currently in Stable.';
+          notesEl.innerHTML = '<p class="text-xs text-slate-400">Check <a href="download" class="text-neonCyan hover:underline">Download</a> for the latest Stable release.</p>';
+          historyEl.innerHTML = '<div class="feature-card rounded-3xl p-6 text-center font-mono text-xs text-slate-400 md:col-span-2">No experimental builds or release candidates found right now.</div>';
+          return;
+        }
+
+        const latest = labsReleases[0];
+        const parsed = parseVersion(latest.tag_name || latest.name);
+        const primaryAsset = getDownloadAsset(latest);
+
+        versionEl.textContent = latest.tag_name || latest.name;
+        typeEl.textContent = parsed.channelType === 'rc' ? 'RELEASE CANDIDATE' : 'EXPERIMENTAL BUILD';
+        dateEl.textContent = `Published ${formatReleaseDate(latest.published_at)}`;
+        notesEl.innerHTML = renderMarkdownBasic(latest.body);
+
+        const assetSize = primaryAsset && primaryAsset.size ? ` (${formatBytes(primaryAsset.size)})` : '';
+        let buttonsHtml = `
+          <a href="${escapeHtml(primaryAsset.browser_download_url)}" target="_blank" rel="noopener noreferrer" class="w-full px-5 py-3.5 rounded-2xl bg-gradient-to-r from-[#00f59b] to-[#0084ff] hover:brightness-110 text-slate-950 font-display text-xs sm:text-sm font-bold tracking-wider flex items-center justify-center gap-2 shadow-[0_0_22px_rgba(0,245,155,0.4)] transition">
+            <i class="ph-bold ph-download-simple text-lg"></i>
+            <span>Download ${escapeHtml(latest.tag_name)}${assetSize}</span>
+          </a>
+        `;
+
+        if (Array.isArray(latest.assets) && latest.assets.length > 1) {
+          buttonsHtml += '<div class="flex flex-wrap gap-2 pt-1">';
+          latest.assets.forEach((asset) => {
+            buttonsHtml += `
+              <a href="${escapeHtml(asset.browser_download_url)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-[11px] font-mono text-slate-200 inline-flex items-center gap-1.5 transition">
+                <i class="ph-bold ph-file-arrow-down text-[#00f59b]"></i>
+                <span>${escapeHtml(asset.name)}</span>
+              </a>
+            `;
+          });
+          buttonsHtml += '</div>';
+        }
+
+        buttonsHtml += `
+          <a href="${escapeHtml(latest.html_url || 'https://github.com/Ergitnoso/Jukebox/releases')}" target="_blank" rel="noopener noreferrer" class="text-center text-[11px] font-mono text-slate-400 hover:text-[#00f59b] inline-flex items-center justify-center gap-1 transition">
+            <span>Inspect release assets on GitHub</span>
+            <i class="ph-bold ph-arrow-square-out text-xs"></i>
+          </a>
+        `;
+        assetsEl.innerHTML = buttonsHtml;
+
+        historyEl.innerHTML = labsReleases.slice(0, 6).map((rel) => {
+          const p = parseVersion(rel.tag_name || rel.name);
+          const asset = getDownloadAsset(rel);
+          const isRc = p.channelType === 'rc';
+          const badge = isRc ? 'RC' : 'BUILD';
+          const badgeClasses = isRc
+            ? 'bg-[#00f59b]/15 border-[#00f59b]/45 text-[#00f59b]'
+            : 'bg-[#0084ff]/15 border-[#0084ff]/45 text-[#38bdf8]';
+          return `
+            <article class="feature-card rounded-3xl p-5 flex flex-col justify-between gap-4 border-[#00f59b]/25">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <div class="flex items-center gap-2">
+                    <span class="font-display text-lg font-black text-white">${escapeHtml(rel.tag_name)}</span>
+                    <span class="px-2 py-0.5 rounded-full border font-mono text-[10px] font-bold ${badgeClasses}">${badge}</span>
+                  </div>
+                  <span class="text-[11px] font-mono text-slate-400">${formatReleaseDate(rel.published_at)}</span>
+                </div>
+                <div class="text-xs text-slate-300">${renderMarkdownBasic(rel.body)}</div>
+              </div>
+              <div class="pt-3 border-t border-white/10 flex items-center justify-between gap-2">
+                <a href="${escapeHtml(rel.html_url || 'https://github.com/Ergitnoso/Jukebox/releases')}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-mono text-slate-400 hover:text-white inline-flex items-center gap-1 transition">
+                  <span>Release Notes</span>
+                  <i class="ph-bold ph-arrow-square-out text-xs"></i>
+                </a>
+                <a href="${escapeHtml(asset.browser_download_url)}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-[#00f59b]/15 hover:bg-[#00f59b]/25 border border-[#00f59b]/50 text-[#00f59b] font-display text-[11px] font-bold tracking-wider inline-flex items-center gap-1.5 transition">
+                  <i class="ph-bold ph-download-simple text-sm"></i>
+                  <span>Download</span>
+                </a>
+              </div>
+            </article>
+          `;
+        }).join('');
+      });
+    })();
+  </script>
+</body>
+</html>
