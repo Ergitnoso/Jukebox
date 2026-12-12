@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Jukebox: Retro-Modern Music Selection System</title>
+  <title>Jukebox</title>
   <!-- Tailwind CSS -->
   <script src="./assets/js/tailwindcss.js"></script>
   <!-- Fonts -->
@@ -288,13 +288,6 @@
     const BRANCH = "master";
     const FILE_PATH = "web/index.html";
 
-    const SOURCES = [
-      `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/${FILE_PATH}`,
-      `https://cdn.jsdelivr.net/gh/${OWNER}/${REPO}@${BRANCH}/${FILE_PATH}`
-    ];
-
-    const ASSET_BASE_URL = `https://cdn.jsdelivr.net/gh/${OWNER}/${REPO}@${BRANCH}/web/`;
-
     const overlay = document.getElementById("status-overlay");
     const spinner = document.getElementById("spinner");
     const errorEmblem = document.getElementById("error-emblem");
@@ -307,11 +300,11 @@
     const retryBtn = document.getElementById("retry-btn");
     const viewer = document.getElementById("viewer");
 
-    function injectBaseTag(html) {
+    function injectBaseTag(html, assetBaseUrl) {
       if (/<base\s/i.test(html)) {
         return html;
       }
-      const baseTag = `<base href="${ASSET_BASE_URL}">`;
+      const baseTag = `<base href="${assetBaseUrl}">`;
       if (/<head[^>]*>/i.test(html)) {
         return html.replace(/<head([^>]*)>/i, `<head$1>\n  ${baseTag}`);
       }
@@ -344,11 +337,36 @@
       statusDetail.textContent = message || "Could not retrieve Jukebox from GitHub.";
     }
 
-    async function fetchLatestHtml() {
+    async function resolveLatestRef() {
+      try {
+        const res = await fetch(
+          `https://api.github.com/repos/${OWNER}/${REPO}/commits/${BRANCH}?t=${Date.now()}`,
+          {
+            cache: "no-store",
+            headers: { Accept: "application/vnd.github.v3+json" }
+          }
+        );
+        if (res.ok) {
+          const data = await res.json();
+          if (data && typeof data.sha === "string" && data.sha.trim()) {
+            return data.sha.trim();
+          }
+        }
+      } catch (_) {
+        // Fallback to branch name if GitHub API is unreachable or rate-limited
+      }
+      return BRANCH;
+    }
+
+    async function fetchLatestHtml(ref) {
       const cacheBuster = `t=${Date.now()}`;
+      const sources = [
+        `https://raw.githubusercontent.com/${OWNER}/${REPO}/${ref}/${FILE_PATH}`,
+        `https://cdn.jsdelivr.net/gh/${OWNER}/${REPO}@${ref}/${FILE_PATH}`
+      ];
       let lastError = null;
 
-      for (const baseUrl of SOURCES) {
+      for (const baseUrl of sources) {
         try {
           const response = await fetch(`${baseUrl}?${cacheBuster}`, { cache: "no-store" });
           if (!response.ok) {
@@ -370,8 +388,10 @@
     async function loadDemo() {
       showLoading();
       try {
-        const rawHtml = await fetchLatestHtml();
-        const preparedHtml = injectBaseTag(rawHtml);
+        const ref = await resolveLatestRef();
+        const assetBaseUrl = `https://cdn.jsdelivr.net/gh/${OWNER}/${REPO}@${ref}/web/`;
+        const rawHtml = await fetchLatestHtml(ref);
+        const preparedHtml = injectBaseTag(rawHtml, assetBaseUrl);
 
         viewer.onload = () => {
           overlay.classList.add("hidden");
