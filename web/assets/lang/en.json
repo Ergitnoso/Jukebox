@@ -327,6 +327,14 @@
     "modal.resetAllData.subtitle": "Full Jukebox reset",
     "modal.resetAllData.warningText": "All discs, playlists, playback history, custom themes, and settings saved in Jukebox will be permanently deleted, and the app will reload.",
     "modal.resetAllData.confirmQuestion": "Are you sure you want to erase all app data?",
-    "modal.resetAllData.confirmBtn": "ERASE EVERYTHING AND RELOAD"
+    "modal.resetAllData.confirmBtn": "ERASE EVERYTHING AND RELOAD",
+    "modal.update.title": "UPDATE AVAILABLE",
+    "modal.update.patchNotes": "Patch Notes",
+    "modal.update.noReleaseNotes": "No release notes provided.",
+    "modal.update.downloading": "Downloading update...",
+    "modal.update.installing": "Installing & restarting...",
+    "modal.update.error": "Could not complete the update. Please try again later.",
+    "modal.update.laterBtn": "LATER",
+    "modal.update.installBtn": "UPDATE NOW"
   }
 }

@@ -327,6 +327,14 @@
     "modal.resetAllData.subtitle": "Réinitialisation complète de Jukebox",
     "modal.resetAllData.warningText": "Tous les disques, playlists, historiques, thèmes personnalisés et réglages enregistrés dans Jukebox seront définitivement supprimés et l'application sera rechargée.",
     "modal.resetAllData.confirmQuestion": "Voulez-vous vraiment effacer toutes les données de l'application ?",
-    "modal.resetAllData.confirmBtn": "TOUT EFFACER ET RECHARGER"
+    "modal.resetAllData.confirmBtn": "TOUT EFFACER ET RECHARGER",
+    "modal.update.title": "MISE À JOUR DISPONIBLE",
+    "modal.update.patchNotes": "Notes de version",
+    "modal.update.noReleaseNotes": "Aucune note de version fournie.",
+    "modal.update.downloading": "Téléchargement de la mise à jour...",
+    "modal.update.installing": "Installation et redémarrage...",
+    "modal.update.error": "Impossible de terminer la mise à jour. Veuillez réessayer plus tard.",
+    "modal.update.laterBtn": "PLUS TARD",
+    "modal.update.installBtn": "METTRE À JOUR"
   }
 }

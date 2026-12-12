@@ -327,6 +327,14 @@
     "modal.resetAllData.subtitle": "Fullständig återställning av Jukebox",
     "modal.resetAllData.warningText": "Alla skivor, spellistor, uppspelningshistorik, anpassade teman och inställningar som sparats i Jukebox raderas permanent och appen laddas om.",
     "modal.resetAllData.confirmQuestion": "Är du säker på att du vill radera all appdata?",
-    "modal.resetAllData.confirmBtn": "RADERA ALLT OCH LADDA OM"
+    "modal.resetAllData.confirmBtn": "RADERA ALLT OCH LADDA OM",
+    "modal.update.title": "UPPDATERING TILLGÄNGLIG",
+    "modal.update.patchNotes": "Versionsfakta",
+    "modal.update.noReleaseNotes": "Inga versionsfakta angivna.",
+    "modal.update.downloading": "Laddar ner uppdatering...",
+    "modal.update.installing": "Installerar & startar om...",
+    "modal.update.error": "Det gick inte att slutföra uppdateringen. Försök igen senare.",
+    "modal.update.laterBtn": "SENARE",
+    "modal.update.installBtn": "UPPDATERA NU"
   }
 }

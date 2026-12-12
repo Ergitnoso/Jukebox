@@ -327,6 +327,14 @@
     "modal.resetAllData.subtitle": "Restabliment complet de Jukebox",
     "modal.resetAllData.warningText": "S'eliminaran permanentment tots els discos, llistes, historial, temes personalitzats i ajustos desats a Jukebox, i l'aplicació es tornarà a carregar.",
     "modal.resetAllData.confirmQuestion": "Segur que vols esborrar totes les dades de l'aplicació?",
-    "modal.resetAllData.confirmBtn": "ESBORRA-HO TOT I RECARREGA"
+    "modal.resetAllData.confirmBtn": "ESBORRA-HO TOT I RECARREGA",
+    "modal.update.title": "ACTUALITZACIÓ DISPONIBLE",
+    "modal.update.patchNotes": "Notes de la versió",
+    "modal.update.noReleaseNotes": "No s'han proporcionat notes de la versió.",
+    "modal.update.downloading": "Descarregant actualització...",
+    "modal.update.installing": "Instal·lant i reiniciant...",
+    "modal.update.error": "No s'ha pogut completar l'actualització. Torna-ho a provar més tard.",
+    "modal.update.laterBtn": "MÉS TARD",
+    "modal.update.installBtn": "ACTUALITZAR ARA"
   }
 }
