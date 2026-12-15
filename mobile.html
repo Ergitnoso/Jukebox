@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#07080d" />
+  <title>Jukebox</title>
+  <link rel="manifest" href="/Jukebox/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/Jukebox/assets/favicons/default.svg" />
+  <style>
+    :root {
+      --pink: #ff2a85;
+      --cyan: #00f3ff;
+      --amber: #ffb703;
+      --purple: #b5179e;
+      --bg: #07080d;
+      --panel: #0b0c14;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(255, 42, 133, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(0, 243, 255, 0.14) 0%, transparent 45%),
+        linear-gradient(180deg, #07080d 0%, #05060a 100%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 430px;
+      background: rgba(11, 12, 20, 0.96);
+      border: 2px solid var(--pink);
+      border-radius: 28px 28px 18px 18px;
+      padding: 26px 22px;
+      box-shadow:
+        0 0 25px rgba(255, 42, 133, 0.3),
+        0 0 55px rgba(0, 243, 255, 0.15),
+        inset 0 0 20px rgba(255, 42, 133, 0.18);
+      position: relative;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border-radius: 23px 23px 13px 13px;
+      border: 1.5px solid rgba(0, 243, 255, 0.55);
+      pointer-events: none;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand img {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      box-shadow: 0 0 18px rgba(255, 42, 133, 0.55);
+    }
+
+    .title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-shadow: 0 0 10px rgba(255, 42, 133, 0.7);
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      background: rgba(0, 243, 255, 0.12);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 243, 255, 0.4);
+    }
+
+    .status-box {
+      background: #07090f;
+      border: 1px solid rgba(0, 243, 255, 0.28);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--cyan);
+      margin-bottom: 8px;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cyan);
+      margin-right: 6px;
+    }
+
+    .dot.error { background: #f43f5e; }
+    .dot.ok { background: #10b981; }
+    .dot.warn { background: var(--amber); }
+
+    .status-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .status-detail {
+      margin: 6px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .progress-track {
+      margin-top: 12px;
+      height: 7px;
+      width: 100%;
+      background: #131627;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--purple), var(--pink));
+      transition: width 0.2s ease;
+    }
+
+    .meta {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: var(--muted);
+      margin: 0 0 16px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: none;
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg, var(--cyan), #3b82f6);
+      color: #07080d;
+      box-shadow: 0 0 18px rgba(0, 243, 255, 0.35);
+    }
+
+    .btn-install {
+      background: linear-gradient(90deg, var(--pink), var(--purple));
+      color: #fff;
+      box-shadow: 0 0 18px rgba(255, 42, 133, 0.35);
+      display: none;
+    }
+
+    .btn-secondary {
+      background: #171a2b;
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .hint {
+      margin: 14px 0 0;
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="header">
+      <div class="brand">
+        <img src="/Jukebox/assets/favicons/default.svg" alt="Jukebox" />
+        <div>
+          <h1 class="title">JUKEBOX</h1>
+        </div>
+      </div>
+    </div>
+
+    <section class="status-box">
+      <div class="status-row">
+        <span><span id="status-dot" class="dot"></span><span id="status-badge">INITIALIZING</span></span>
+        <span id="progress-label">0%</span>
+      </div>
+      <h2 id="status-title" class="status-title">Preparing Jukebox...</h2>
+      <p id="status-detail" class="status-detail">Registering Service Worker and checking local copy.</p>
+      <div class="progress-track">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+    </section>
+
+    <div id="meta-box" class="meta"></div>
+
+    <div class="actions">
+      <button id="open-btn" type="button" class="btn btn-primary hidden">Open Jukebox</button>
+      <button id="install-btn" type="button" class="btn btn-install">Install app</button>
+      <button id="retry-btn" type="button" class="btn btn-secondary hidden">Retry download</button>
+      <button id="update-btn" type="button" class="btn btn-secondary hidden">Check for updates</button>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const BASE_PATH = '/Jukebox';
+      const SW_URL = `${BASE_PATH}/service-worker.js`;
+      const isManageMode = new URLSearchParams(window.location.search).has('manage');
+
+      const statusDot = document.getElementById('status-dot');
+      const statusBadge = document.getElementById('status-badge');
+      const progressLabel = document.getElementById('progress-label');
+      const statusTitle = document.getElementById('status-title');
+      const statusDetail = document.getElementById('status-detail');
+      const progressFill = document.getElementById('progress-fill');
+      const metaBox = document.getElementById('meta-box');
+      const openBtn = document.getElementById('open-btn');
+      const installBtn = document.getElementById('install-btn');
+      const retryBtn = document.getElementById('retry-btn');
+      const updateBtn = document.getElementById('update-btn');
+
+      let deferredPrompt = null;
+      let swRegistration = null;
+      let currentActiveSha = null;
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        installBtn.style.display = 'block';
+      });
+
+      installBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        try {
+          await deferredPrompt.userChoice;
+        } catch (_) {}
+        deferredPrompt = null;
+        installBtn.style.display = 'none';
+      });
+
+      openBtn.addEventListener('click', () => {
+        window.location.href = `${BASE_PATH}/mobile`;
+      });
+
+      function setStatus(badge, title, detail, dotClass = '', percent = null) {
+        statusBadge.textContent = badge;
+        statusTitle.textContent = title;
+        statusDetail.textContent = detail;
+        statusDot.className = dotClass ? `dot ${dotClass}` : 'dot';
+        if (typeof percent === 'number') {
+          const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+          progressFill.style.width = `${clamped}%`;
+          progressLabel.textContent = `${clamped}%`;
+        }
+      }
+
+      function renderMeta(sha, fileCount, updatedAt) {
+        if (!sha) {
+          metaBox.style.display = 'none';
+          return;
+        }
+        metaBox.style.display = 'block';
+        const shortSha = sha.slice(0, 7);
+        const dateStr = updatedAt ? new Date(updatedAt).toLocaleString() : 'Local';
+        metaBox.textContent = `Local version: ${shortSha} · ${fileCount || 0} files · ${dateStr}`;
+      }
+
+      async function getActiveWorker() {
+        if (!swRegistration) {
+          swRegistration = await navigator.serviceWorker.register(SW_URL, { scope: `${BASE_PATH}/` });
+        }
+        const readyReg = await navigator.serviceWorker.ready;
+        return navigator.serviceWorker.controller || readyReg.active;
+      }
+
+      async function requestCheck(force) {
+        retryBtn.classList.add('hidden');
+        try {
+          const worker = await getActiveWorker();
+          if (!worker) {
+            throw new Error('Service Worker is not active yet. Reload the page.');
+          }
+          worker.postMessage({ type: 'CHECK_UPDATE', force: Boolean(force), background: false });
+        } catch (err) {
+          setStatus('ERROR', 'Could not start', err.message, 'error', 0);
+          retryBtn.classList.remove('hidden');
+        }
+      }
+
+      retryBtn.addEventListener('click', () => requestCheck(true));
+      updateBtn.addEventListener('click', () => requestCheck(true));
+
+      navigator.serviceWorker.addEventListener('message', (event) => {
+        const msg = event.data;
+        if (!msg || msg.type !== 'SW_STATUS') return;
+
+        if (msg.activeSha) {
+          currentActiveSha = msg.activeSha;
+        }
+
+        if (msg.status === 'info') {
+          renderMeta(msg.activeSha, msg.fileCount, msg.updatedAt);
+          if (msg.activeSha) {
+            openBtn.classList.remove('hidden');
+            updateBtn.classList.remove('hidden');
+            setStatus('READY', 'Jukebox installed', 'Local copy is ready for offline use.', 'ok', 100);
+          } else {
+            requestCheck(false);
+          }
+          return;
+        }
+
+        if (msg.status === 'checking') {
+          setStatus('CHECKING', 'Checking latest version on GitHub...', 'Verifying latest commit on master.', '', 15);
+          return;
+        }
+
+        if (msg.status === 'downloading') {
+          const pct = msg.total ? 20 + (msg.completed / msg.total) * 75 : 30;
+          setStatus(
+            'DOWNLOADING',
+            `Downloading Jukebox (${msg.sha ? msg.sha.slice(0, 7) : ''})`,
+            `File ${msg.completed || 0} of ${msg.total || '...'}`,
+            '',
+            pct
+          );
+          return;
+        }
+
+        if (msg.status === 'ready' || msg.status === 'updated' || msg.status === 'up-to-date') {
+          currentActiveSha = msg.sha || currentActiveSha;
+          renderMeta(currentActiveSha, msg.fileCount, new Date().toISOString());
+          setStatus('READY', 'Jukebox ready offline', 'All player files have been saved locally.', 'ok', 100);
+          openBtn.classList.remove('hidden');
+          updateBtn.classList.remove('hidden');
+
+          if (navigator.storage && typeof navigator.storage.persist === 'function') {
+            navigator.storage.persist().catch(() => {});
+          }
+
+          if (!isManageMode) {
+            setTimeout(() => {
+              window.location.replace(`${BASE_PATH}/mobile`);
+            }, 450);
+          }
+          return;
+        }
+
+        if (msg.status === 'error') {
+          if (msg.activeSha) {
+            openBtn.classList.remove('hidden');
+            updateBtn.classList.remove('hidden');
+            setStatus(
+              'OFFLINE',
+              'No connection or network error',
+              `Keeping local version (${msg.activeSha.slice(0, 7)}). Detail: ${msg.message || 'no response'}`,
+              'warn',
+              100
+            );
+          } else {
+            retryBtn.classList.remove('hidden');
+            setStatus(
+              'ERROR',
+              'Could not download Jukebox',
+              msg.message || 'Check your internet connection and try again.',
+              'error',
+              0
+            );
+          }
+        }
+      });
+
+      async function init() {
+        if (!('serviceWorker' in navigator)) {
+          setStatus('UNSUPPORTED', 'Service Worker unavailable', 'This browser does not support Service Workers for offline use.', 'error', 0);
+          return;
+        }
+
+        try {
+          const worker = await getActiveWorker();
+          if (isManageMode) {
+            worker.postMessage({ type: 'GET_STATUS' });
+          } else {
+            worker.postMessage({ type: 'CHECK_UPDATE', force: false, background: false });
+          }
+        } catch (err) {
+          setStatus('ERROR', 'Registration error', err.message, 'error', 0);
+          retryBtn.classList.remove('hidden');
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

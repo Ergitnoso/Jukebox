@@ -416,9 +416,18 @@
     renderMarkdownBasic
   };
 
+
+  function initServiceWorker() {
+    if (!('serviceWorker' in navigator)) return;
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/Jukebox/service-worker.js', { scope: '/Jukebox/' }).catch(() => {});
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     initThemes();
     initMobileNav();
     initSloganRotator();
+    initServiceWorker();
   });
 })();
