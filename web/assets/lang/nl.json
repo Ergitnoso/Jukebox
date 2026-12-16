@@ -327,6 +327,26 @@
     "modal.resetAllData.subtitle": "Volledige reset van Jukebox",
     "modal.resetAllData.warningText": "Alle schijven, playlists, afspeelgeschiedenis, aangepaste thema's en instellingen die in Jukebox zijn opgeslagen worden permanent verwijderd en de app wordt opnieuw geladen.",
     "modal.resetAllData.confirmQuestion": "Weet je zeker dat je alle app-gegevens wilt wissen?",
-    "modal.resetAllData.confirmBtn": "ALLES WISSEN EN HERLADEN"
+    "modal.resetAllData.confirmBtn": "ALLES WISSEN EN HERLADEN",
+    "modal.update.title": "UPDATE BESCHIKBAAR",
+    "modal.update.patchNotes": "Releaseopmerkingen",
+    "modal.update.noReleaseNotes": "Geen releaseopmerkingen opgegeven.",
+    "modal.update.downloading": "Update downloaden...",
+    "modal.update.installing": "Installeren & opnieuw opstarten...",
+    "modal.update.error": "Kan de update niet voltooien. Probeer het later opnieuw.",
+    "modal.update.laterBtn": "LATER",
+    "modal.update.installBtn": "NU BIJWERKEN",
+    "settings.about.title": "OVER",
+    "settings.about.desc": "Digitaal muziekselectiesysteem Jukebox",
+    "settings.about.versionLabel": "Versie",
+    "settings.about.branchLabel": "Tak",
+    "catalog.addToPlaylistTitle": "Toevoegen aan afspeellijst",
+    "modal.addToPlaylist.title": "TOEVOEGEN AAN AFSPEELLIJST",
+    "modal.addToPlaylist.subtitle": "Selecteer een afspeellijst om deze schijf aan toe te voegen",
+    "modal.addToPlaylist.empty": "Nog geen afspeellijsten beschikbaar.",
+    "modal.addToPlaylist.createNewBtn": "Nieuwe afspeellijst maken",
+    "modal.addToPlaylist.alreadyAddedBadge": "TOEGEVOEGD",
+    "toast.discAddedToPlaylist": "\"{title}\" ({code}) toegevoegd aan \"{name}\".",
+    "toast.discAlreadyInPlaylist": "Deze schijf staat al in \"{name}\"."
   }
 }

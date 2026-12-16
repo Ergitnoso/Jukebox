@@ -327,6 +327,26 @@
     "modal.resetAllData.subtitle": "Ripristino completo di Jukebox",
     "modal.resetAllData.warningText": "Tutti i dischi, le playlist, la cronologia, i temi personalizzati e le impostazioni salvate in Jukebox verranno eliminati definitivamente e l'app verrà ricaricata.",
     "modal.resetAllData.confirmQuestion": "Sei sicuro di voler cancellare tutti i dati dell'applicazione?",
-    "modal.resetAllData.confirmBtn": "CANCELLA TUTTO E RICARICA"
+    "modal.resetAllData.confirmBtn": "CANCELLA TUTTO E RICARICA",
+    "modal.update.title": "AGGIORNAMENTO DISPONIBILE",
+    "modal.update.patchNotes": "Note di rilascio",
+    "modal.update.noReleaseNotes": "Nessuna nota di rilascio disponibile.",
+    "modal.update.downloading": "Download dell'aggiornamento...",
+    "modal.update.installing": "Installazione e riavvio...",
+    "modal.update.error": "Impossibile completare l'aggiornamento. Riprova più tardi.",
+    "modal.update.laterBtn": "PIÙ TARDI",
+    "modal.update.installBtn": "AGGIORNA ORA",
+    "settings.about.title": "INFORMAZIONI",
+    "settings.about.desc": "Sistema di selezione musicale digitale Jukebox",
+    "settings.about.versionLabel": "Versione",
+    "settings.about.branchLabel": "Ramo",
+    "catalog.addToPlaylistTitle": "Aggiungi alla playlist",
+    "modal.addToPlaylist.title": "AGGIUNGI ALLA PLAYLIST",
+    "modal.addToPlaylist.subtitle": "Seleziona una playlist a cui aggiungere questo disco",
+    "modal.addToPlaylist.empty": "Nessuna playlist disponibile al momento.",
+    "modal.addToPlaylist.createNewBtn": "Crea nuova playlist",
+    "modal.addToPlaylist.alreadyAddedBadge": "AGGIUNTO",
+    "toast.discAddedToPlaylist": "\"{title}\" ({code}) aggiunto a \"{name}\".",
+    "toast.discAlreadyInPlaylist": "Questo disco è già in \"{name}\"."
   }
 }

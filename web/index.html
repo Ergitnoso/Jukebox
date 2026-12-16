@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script>
     window.APP_BRANCH = "labs"; // "stable" / "labs"
+    window.APP_VERSION = "26.2-rc.1";
   </script>
   <title>Jukebox</title>
   <!-- Tailwind CSS -->
@@ -254,6 +255,53 @@
     }
     ::-webkit-scrollbar-thumb:hover {
       background: var(--theme-neonPink);
+    }
+
+    .prose-release h2 {
+      color: rgb(var(--theme-neonCyan-rgb)) !important;
+    }
+
+    .prose-release h3,
+    .prose-release h3 *,
+    .prose-release h4,
+    .prose-release h4 * {
+      text-transform: none !important;
+    }
+
+    .prose-release blockquote {
+      border-left: 3px solid rgb(var(--theme-neonCyan-rgb) / 0.8);
+      background: rgb(var(--theme-neonCyan-rgb) / 0.06);
+      padding: 0.625rem 1rem;
+      margin: 0.75rem 0;
+      border-radius: 0 0.75rem 0.75rem 0;
+      color: #cbd5e1;
+    }
+
+    .prose-release blockquote > :first-child {
+      margin-top: 0;
+    }
+
+    .prose-release blockquote > :last-child {
+      margin-bottom: 0;
+    }
+
+    .prose-release ul,
+    .prose-release ol {
+      list-style-position: outside;
+      padding-left: 1.5rem;
+    }
+
+    .prose-release ul {
+      list-style-type: disc;
+    }
+
+    .prose-release ol {
+      list-style-type: decimal;
+    }
+
+    .prose-release li {
+      list-style-position: outside;
+      padding-left: 0.25rem;
     }
 
     /* =========================================================================
@@ -704,6 +752,32 @@
           <button id="btn-settings-reset-all-data" type="button" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 border border-rose-400/70 text-white font-display text-[11px] font-bold tracking-wider shrink-0 shadow-[0_0_15px_rgba(244,63,94,0.4)] transition" data-i18n="settings.resetAllData.button">
             DELETE ALL
           </button>
+        </div>
+
+        <!-- SECCIÓN ACERCA DE (ABOUT) -->
+        <div id="settings-about-section" class="bg-slate-800/45 border border-slate-600/45 rounded-2xl p-3.5">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <p class="font-display text-xs sm:text-sm font-bold tracking-wider text-slate-200 flex items-center gap-2">
+              <i class="ph-fill ph-info text-slate-400"></i>
+              <span data-i18n="settings.about.title">ABOUT</span>
+            </p>
+            <span class="px-2 py-0.5 rounded-md bg-slate-700/60 border border-slate-500/40 font-display text-[10px] font-bold tracking-wider text-slate-300">
+              JUKEBOX
+            </span>
+          </div>
+          <p class="text-[11px] font-mono text-slate-400 mb-2.5" data-i18n="settings.about.desc">
+            Jukebox digital music selection system
+          </p>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="bg-[#080910]/75 border border-white/10 rounded-xl px-3 py-2">
+              <span class="block text-[10px] font-mono text-slate-400 uppercase" data-i18n="settings.about.versionLabel">Version</span>
+              <span id="settings-about-version" class="block text-xs font-mono font-bold text-slate-100 mt-0.5">---</span>
+            </div>
+            <div class="bg-[#080910]/75 border border-white/10 rounded-xl px-3 py-2">
+              <span class="block text-[10px] font-mono text-slate-400 uppercase" data-i18n="settings.about.branchLabel">Branch</span>
+              <span id="settings-about-branch" class="block text-xs font-mono font-bold text-slate-100 mt-0.5">---</span>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1286,6 +1360,40 @@
 
         <button id="btn-cancel-delete-playlist" type="button" class="w-full py-2 px-4 rounded-xl bg-transparent hover:bg-white/5 text-slate-400 hover:text-white font-mono text-xs transition" data-i18n="common.cancel">
           Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL AÑADIR DISCO A PLAYLIST -->
+  <div id="add-to-playlist-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
+    <div class="w-full max-w-md bg-[#111322] border-2 border-neonPink/70 rounded-3xl p-5 sm:p-6 shadow-[0_0_45px_rgba(255,42,133,0.28)] relative select-text flex flex-col max-h-[88vh]">
+      <div class="flex items-start justify-between gap-3 pb-3.5 mb-4 border-b border-white/10 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-neonPink/20 border border-neonPink/50 flex items-center justify-center text-neonPink shrink-0">
+            <i class="ph-fill ph-playlist text-xl"></i>
+          </div>
+          <div class="min-w-0">
+            <h2 class="font-display text-base sm:text-lg font-black text-white tracking-wider truncate" data-i18n="modal.addToPlaylist.title">ADD TO PLAYLIST</h2>
+            <p id="add-to-playlist-disc-summary" class="text-xs font-mono text-neonAmber mt-0.5 truncate">---</p>
+          </div>
+        </div>
+        <button id="btn-close-add-to-playlist-modal" type="button" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 flex items-center justify-center transition shrink-0" title="Close" data-i18n-title="common.close">
+          <i class="ph-bold ph-x text-lg"></i>
+        </button>
+      </div>
+
+      <p class="text-xs font-mono text-slate-300 mb-2.5 shrink-0" data-i18n="modal.addToPlaylist.subtitle">Select a playlist to add this disc to</p>
+
+      <div id="add-to-playlist-list" class="flex-1 overflow-y-auto bg-[#080910] border border-white/10 rounded-2xl p-2.5 flex flex-col gap-1.5 min-h-[120px] max-h-64 mb-4"></div>
+
+      <div class="flex items-center justify-between gap-2.5 pt-2 border-t border-white/10 shrink-0">
+        <button id="btn-add-to-playlist-create-new" type="button" class="py-2 px-3.5 rounded-xl bg-neonPink/20 hover:bg-neonPink/30 border border-neonPink/60 text-white font-display text-xs font-bold tracking-wider flex items-center gap-1.5 transition">
+          <i class="ph-bold ph-plus text-neonPink text-sm"></i>
+          <span data-i18n="modal.addToPlaylist.createNewBtn">Create new playlist</span>
+        </button>
+        <button id="btn-cancel-add-to-playlist" type="button" class="py-2 px-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-slate-200 font-display text-xs font-bold tracking-wider transition" data-i18n="common.cancelUpper">
+          CANCEL
         </button>
       </div>
     </div>
@@ -2991,6 +3099,7 @@
       playlistEditorSearch: '',
       playlistDraftSelectedIds: new Set(),
       pendingDeletePlaylistId: null,
+      pendingAddToPlaylistTrackIndex: -1,
       searchQuery: '',
       activeFilter: 'all',
       currentTrackIndex: -1,
@@ -3135,6 +3244,8 @@
       btnSettingsDeleteAllPlaylists: document.getElementById('btn-settings-delete-all-playlists'),
       btnSettingsDeleteAllHistory: document.getElementById('btn-settings-delete-all-history'),
       btnSettingsResetAllData: document.getElementById('btn-settings-reset-all-data'),
+      settingsAboutVersion: document.getElementById('settings-about-version'),
+      settingsAboutBranch: document.getElementById('settings-about-branch'),
       deleteAllHistoryModal: document.getElementById('delete-all-history-modal'),
       deleteAllHistoryBadge: document.getElementById('delete-all-history-badge'),
       deleteAllHistorySummary: document.getElementById('delete-all-history-summary'),
@@ -3200,6 +3311,12 @@
       btnCancelDeletePlaylist: document.getElementById('btn-cancel-delete-playlist'),
       btnDeleteOnlyPlaylist: document.getElementById('btn-delete-only-playlist'),
       btnDeletePlaylistAndDiscs: document.getElementById('btn-delete-playlist-and-discs'),
+      addToPlaylistModal: document.getElementById('add-to-playlist-modal'),
+      addToPlaylistDiscSummary: document.getElementById('add-to-playlist-disc-summary'),
+      addToPlaylistList: document.getElementById('add-to-playlist-list'),
+      btnCloseAddToPlaylistModal: document.getElementById('btn-close-add-to-playlist-modal'),
+      btnCancelAddToPlaylist: document.getElementById('btn-cancel-add-to-playlist'),
+      btnAddToPlaylistCreateNew: document.getElementById('btn-add-to-playlist-create-new'),
       missingImportModal: document.getElementById('missing-import-modal'),
       missingImportList: document.getElementById('missing-import-list'),
       btnCloseMissingImport: document.getElementById('btn-close-missing-import'),
@@ -3930,6 +4047,12 @@
       updateSettingsThemesCountUI();
       renderThemesList();
       syncUiModeRadios();
+      if (dom.settingsAboutVersion) {
+        dom.settingsAboutVersion.textContent = typeof window.APP_VERSION === 'string' && window.APP_VERSION.trim() ? window.APP_VERSION.trim() : '---';
+      }
+      if (dom.settingsAboutBranch) {
+        dom.settingsAboutBranch.textContent = typeof window.APP_BRANCH === 'string' && window.APP_BRANCH.trim() ? window.APP_BRANCH.trim() : 'stable';
+      }
     }
 
     function openSettingsModal() {
@@ -5719,6 +5842,89 @@
       showToast(t('toast.playlistAndDiscsDeleted', 'Playlist "{name}" and its discs removed from Jukebox.', { name: pl?.name || '' }));
     });
 
+    function openAddToPlaylistModal(trackIndex) {
+      const track = state.tracks[trackIndex];
+      if (!track) return;
+      state.pendingAddToPlaylistTrackIndex = trackIndex;
+      dom.addToPlaylistDiscSummary.textContent = `${track.code} — ${track.title}`;
+      renderAddToPlaylistOptions(track);
+      dom.addToPlaylistModal.classList.remove('hidden');
+      dom.addToPlaylistModal.classList.add('flex');
+    }
+
+    function closeAddToPlaylistModal() {
+      dom.addToPlaylistModal.classList.add('hidden');
+      dom.addToPlaylistModal.classList.remove('flex');
+      state.pendingAddToPlaylistTrackIndex = -1;
+    }
+
+    function renderAddToPlaylistOptions(track) {
+      dom.addToPlaylistList.innerHTML = '';
+      if (state.playlists.length === 0) {
+        dom.addToPlaylistList.innerHTML = `<p class="text-xs text-slate-500 italic p-4 text-center">${escapeHtml(t('modal.addToPlaylist.empty', 'No playlists available yet.'))}</p>`;
+        return;
+      }
+      state.playlists.forEach(pl => {
+        const trackIds = Array.isArray(pl.trackIds) ? pl.trackIds : [];
+        const alreadyAdded = Boolean(track.id && trackIds.includes(track.id));
+        const count = trackIds.length;
+        const discCountLabel = count === 1
+          ? t('playlists.discCountSingular', '{count} disc', { count })
+          : t('playlists.discCountPlural', '{count} discs', { count });
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `w-full px-3 py-2.5 rounded-xl border flex items-center justify-between gap-2.5 text-left transition ${
+          alreadyAdded
+            ? 'bg-emerald-500/10 border-emerald-500/40 text-slate-300'
+            : 'bg-[#111322] border-white/10 hover:border-neonPink/60 hover:bg-neonPink/10 text-white'
+        }`;
+        btn.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0">
+            <i class="ph-fill ph-playlist ${alreadyAdded ? 'text-emerald-400' : 'text-neonPink'} text-lg shrink-0"></i>
+            <div class="min-w-0">
+              <p class="text-xs sm:text-sm font-bold truncate">${escapeHtml(pl.name)}</p>
+              <p class="text-[11px] font-mono text-slate-400">${escapeHtml(discCountLabel)}</p>
+            </div>
+          </div>
+          ${alreadyAdded
+            ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/50 text-[10px] font-mono font-bold text-emerald-300 shrink-0">${escapeHtml(t('modal.addToPlaylist.alreadyAddedBadge', 'ADDED'))}</span>`
+            : '<i class="ph-bold ph-plus-circle text-neonCyan text-lg shrink-0"></i>'
+          }`;
+
+        btn.addEventListener('click', async () => {
+          if (alreadyAdded) {
+            showToast(t('toast.discAlreadyInPlaylist', 'This disc is already in "{name}".', { name: pl.name }));
+            return;
+          }
+          if (!Array.isArray(pl.trackIds)) pl.trackIds = [];
+          pl.trackIds.push(track.id);
+          await savePlaylistToDB(pl);
+          closeAddToPlaylistModal();
+          renderPlaylists();
+          renderCatalog();
+          showToast(t('toast.discAddedToPlaylist', '"{title}" ({code}) added to "{name}".', { title: track.title, code: track.code, name: pl.name }));
+        });
+        dom.addToPlaylistList.appendChild(btn);
+      });
+    }
+
+    dom.btnCloseAddToPlaylistModal.addEventListener('click', closeAddToPlaylistModal);
+    dom.btnCancelAddToPlaylist.addEventListener('click', closeAddToPlaylistModal);
+    dom.addToPlaylistModal.addEventListener('click', (e) => {
+      if (e.target === dom.addToPlaylistModal) closeAddToPlaylistModal();
+    });
+    dom.btnAddToPlaylistCreateNew.addEventListener('click', () => {
+      const idx = state.pendingAddToPlaylistTrackIndex;
+      const track = idx >= 0 ? state.tracks[idx] : null;
+      closeAddToPlaylistModal();
+      openPlaylistEditor(null);
+      if (track && track.id) {
+        state.playlistDraftSelectedIds.add(track.id);
+        renderPlaylistChecklist();
+      }
+    });
+
     function renderPlaylists() {
       dom.playlistsList.innerHTML = '';
 
@@ -5977,6 +6183,9 @@
             <button type="button" class="btn-edit-disc w-6 h-6 rounded-full bg-amber-500/20 hover:bg-amber-500 text-amber-900 hover:text-white flex items-center justify-center transition" title="${escapeHtml(t('catalog.editDiscTitle', 'Edit disc'))}">
               <i class="ph-bold ph-pencil-simple text-xs"></i>
             </button>
+            <button type="button" class="btn-add-to-playlist-disc w-6 h-6 rounded-full bg-pink-500/20 hover:bg-pink-600 text-pink-900 hover:text-white flex items-center justify-center transition" title="${escapeHtml(t('catalog.addToPlaylistTitle', 'Add to playlist'))}">
+              <i class="ph-bold ph-playlist text-xs"></i>
+            </button>
             <button type="button" class="btn-queue-disc w-6 h-6 rounded-full bg-cyan-500/20 hover:bg-cyan-600 text-cyan-900 hover:text-white flex items-center justify-center transition" title="${escapeHtml(t('catalog.queueDiscTitle', 'Add to queue'))}">
               <i class="ph-bold ph-queue text-xs"></i>
             </button>
@@ -6042,6 +6251,14 @@
           editBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             openEditDiscModal(realIndex);
+          });
+        }
+
+        const addToPlaylistBtn = card.querySelector('.btn-add-to-playlist-disc');
+        if (addToPlaylistBtn) {
+          addToPlaylistBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openAddToPlaylistModal(realIndex);
           });
         }
 
@@ -6764,6 +6981,10 @@
           closeMissingImportModal();
           return;
         }
+        if (!dom.addToPlaylistModal.classList.contains('hidden')) {
+          closeAddToPlaylistModal();
+          return;
+        }
         if (!dom.deletePlaylistModal.classList.contains('hidden')) {
           closeDeletePlaylistModal();
           return;
@@ -7182,7 +7403,7 @@
       <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-2" data-i18n="modal.update.patchNotes">
         Patch Notes
       </div>
-      <div id="update-patch-notes" class="bg-[#080910] border border-white/10 rounded-2xl p-3.5 text-xs text-slate-300 leading-relaxed overflow-y-auto max-h-56 mb-4 space-y-1.5"></div>
+      <div id="update-patch-notes" class="prose-release bg-[#080910] border border-white/10 rounded-2xl p-3.5 text-xs text-slate-300 leading-relaxed overflow-y-auto max-h-56 mb-4 space-y-1.5"></div>
 
       <div id="update-progress-wrap" class="hidden mb-4">
         <div class="flex items-center justify-between text-[11px] font-mono text-slate-300 mb-1.5">
@@ -7218,39 +7439,207 @@
           .replace(/'/g, '&#39;');
       }
 
-      function renderBasicMarkdown(md) {
-        if (!md || !md.trim()) {
+      function renderInlineMarkdown(text) {
+        const escaped = escapeHtml(text);
+        const codeTokens = [];
+        let out = escaped.replace(/`([^`]+)`/g, (_, code) => {
+          const idx = codeTokens.length;
+          codeTokens.push('<code class="px-1 py-0.5 rounded bg-white/10 text-neonCyan font-mono text-[11px]">' + code + '</code>');
+          return '@@CODE_' + idx + '@@';
+        });
+
+        out = out
+          .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="text-neonCyan hover:underline">$1</a>')
+          .replace(/\*\*([^*]+)\*\*/g, '<strong class="text-white font-semibold">$1</strong>')
+          .replace(/__([^_]+)__/g, '<strong class="text-white font-semibold">$1</strong>')
+          .replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1<em class="italic text-slate-200">$2</em>')
+          .replace(/~~([^~]+)~~/g, '<del class="line-through text-slate-400">$1</del>');
+
+        return out.replace(/@@CODE_(\d+)@@/g, (_, idx) => codeTokens[Number(idx)] || '');
+      }
+
+      function renderMarkdownBasic(md) {
+        if (!md || !String(md).trim()) {
           return '<p class="text-slate-500 italic" data-i18n="modal.update.noReleaseNotes">' + escapeHtml(t('modal.update.noReleaseNotes', 'No release notes provided.')) + '</p>';
         }
-        const lines = md.replace(/\r\n/g, '\n').split('\n');
+        const lines = String(md).replace(/\r\n?/g, '\n').split('\n');
         let html = '';
-        let inList = false;
+        let listType = null;
+        let inCodeFence = false;
+        let codeBuffer = [];
 
-        for (const rawLine of lines) {
-          const line = rawLine.trim();
-          if (!line) {
-            if (inList) { html += '</ul>'; inList = false; }
-            continue;
-          }
-          const inline = escapeHtml(line)
-            .replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-white/10 text-neonCyan font-mono text-[11px]">$1</code>')
-            .replace(/\*\*([^*]+)\*\*/g, '<strong class="text-white font-semibold">$1</strong>');
-
-          if (/^#{1,3}\s+/.test(line)) {
-            if (inList) { html += '</ul>'; inList = false; }
-            const title = inline.replace(/^#{1,3}\s+/, '');
-            html += '<p class="font-display text-xs font-bold text-neonCyan tracking-wide pt-1">' + title + '</p>';
-          } else if (/^[-*]\s+/.test(line)) {
-            if (!inList) { html += '<ul class="list-disc pl-4 space-y-1">'; inList = true; }
-            html += '<li>' + inline.replace(/^[-*]\s+/, '') + '</li>';
-          } else {
-            if (inList) { html += '</ul>'; inList = false; }
-            html += '<p>' + inline + '</p>';
+        function closeList() {
+          if (listType) {
+            html += '</' + listType + '>';
+            listType = null;
           }
         }
-        if (inList) html += '</ul>';
+
+        for (const rawLine of lines) {
+          if (/^\s*```/.test(rawLine)) {
+            closeList();
+            if (inCodeFence) {
+              html += '<pre class="bg-[#06070c] border border-white/10 rounded-xl p-3 overflow-x-auto my-2 font-mono text-[11px] text-slate-200"><code>' + escapeHtml(codeBuffer.join('\n')) + '</code></pre>';
+              codeBuffer = [];
+              inCodeFence = false;
+            } else {
+              inCodeFence = true;
+            }
+            continue;
+          }
+
+          if (inCodeFence) {
+            codeBuffer.push(rawLine);
+            continue;
+          }
+
+          const line = rawLine.trim();
+          if (!line) {
+            closeList();
+            continue;
+          }
+
+          if (/^(-{3,}|\*{3,}|_{3,})$/.test(line)) {
+            closeList();
+            html += '<hr class="border-white/10 my-2.5" />';
+          } else if (/^####\s+/.test(line)) {
+            closeList();
+            html += '<h4 class="text-xs font-bold text-slate-200 mt-2 mb-0.5">' + renderInlineMarkdown(line.replace(/^####\s+/, '')) + '</h4>';
+          } else if (/^###\s+/.test(line)) {
+            closeList();
+            html += '<h3 class="font-display text-xs font-bold text-white tracking-wide mt-2 mb-1">' + renderInlineMarkdown(line.replace(/^###\s+/, '')) + '</h3>';
+          } else if (/^##\s+/.test(line)) {
+            closeList();
+            html += '<h2 class="font-display text-xs sm:text-sm font-bold text-neonCyan tracking-wide mt-2.5 mb-1">' + renderInlineMarkdown(line.replace(/^##\s+/, '')) + '</h2>';
+          } else if (/^#\s+/.test(line)) {
+            closeList();
+            html += '<h1 class="font-display text-sm font-black text-white tracking-wide mt-2 mb-1">' + renderInlineMarkdown(line.replace(/^#\s+/, '')) + '</h1>';
+          } else if (/^[-*]\s+/.test(line)) {
+            if (listType !== 'ul') {
+              closeList();
+              html += '<ul class="space-y-1 my-1.5">';
+              listType = 'ul';
+            }
+            html += '<li>' + renderInlineMarkdown(line.replace(/^[-*]\s+/, '')) + '</li>';
+          } else if (/^\d+\.\s+/.test(line)) {
+            if (listType !== 'ol') {
+              closeList();
+              html += '<ol class="space-y-1 my-1.5">';
+              listType = 'ol';
+            }
+            html += '<li>' + renderInlineMarkdown(line.replace(/^\d+\.\s+/, '')) + '</li>';
+          } else {
+            closeList();
+            html += '<p class="my-1">' + renderInlineMarkdown(line) + '</p>';
+          }
+        }
+
+        if (inCodeFence && codeBuffer.length > 0) {
+          html += '<pre class="bg-[#06070c] border border-white/10 rounded-xl p-3 overflow-x-auto my-2 font-mono text-[11px] text-slate-200"><code>' + escapeHtml(codeBuffer.join('\n')) + '</code></pre>';
+        }
+        closeList();
         return html;
       }
+
+      function renderHeadingLine(line, renderMarkdownBasic) {
+        const rawHeading = line.replace(/^\s*###\s+/, '');
+        const rendered = renderMarkdownBasic(line);
+        const tmp = document.createElement('div');
+        tmp.innerHTML = rendered;
+
+        if (
+          tmp.textContent &&
+          tmp.textContent === tmp.textContent.toUpperCase() &&
+          rawHeading !== rawHeading.toUpperCase()
+        ) {
+          let j = 0;
+          function restoreCase(node) {
+            if (node.nodeType === Node.TEXT_NODE) {
+              let out = '';
+              for (const ch of node.nodeValue) {
+                let found = -1;
+                for (let k = j; k < rawHeading.length; k++) {
+                  if (rawHeading[k].toUpperCase() === ch.toUpperCase()) {
+                    found = k;
+                    break;
+                  }
+                }
+                if (found !== -1) {
+                  out += rawHeading[found];
+                  j = found + 1;
+                } else {
+                  out += ch;
+                }
+              }
+              node.nodeValue = out;
+            } else {
+              node.childNodes.forEach(restoreCase);
+            }
+          }
+          restoreCase(tmp);
+          return tmp.innerHTML;
+        }
+
+        return rendered;
+      }
+
+      function renderReleaseMarkdown(markdown, renderMarkdownBasic) {
+        if (!markdown || !String(markdown).trim()) return renderMarkdownBasic('');
+
+        const lines = String(markdown).replace(/\r\n?/g, '\n').split('\n');
+        const blocks = [];
+        let buffer = [];
+        let inQuote = false;
+        let inCodeFence = false;
+
+        function flushBuffer() {
+          if (buffer.length === 0) return;
+          const chunk = buffer.join('\n');
+          buffer = [];
+          if (!chunk.trim()) return;
+          if (inQuote) {
+            const innerHtml = renderReleaseMarkdown(chunk, renderMarkdownBasic);
+            blocks.push(`<blockquote>${innerHtml}</blockquote>`);
+          } else {
+            blocks.push(renderMarkdownBasic(chunk));
+          }
+        }
+
+        for (const line of lines) {
+          if (/^\s*```/.test(line)) {
+            if (inQuote) {
+              flushBuffer();
+              inQuote = false;
+            }
+            inCodeFence = !inCodeFence;
+            buffer.push(line);
+            continue;
+          }
+
+          if (!inCodeFence && /^\s*>/.test(line)) {
+            if (!inQuote) {
+              flushBuffer();
+              inQuote = true;
+            }
+            buffer.push(line.replace(/^\s*>\s?/, ''));
+          } else {
+            if (inQuote) {
+              flushBuffer();
+              inQuote = false;
+            }
+            if (!inCodeFence && /^\s*###\s+/.test(line)) {
+              flushBuffer();
+              blocks.push(renderHeadingLine(line, renderMarkdownBasic));
+              continue;
+            }
+            buffer.push(line);
+          }
+        }
+
+        flushBuffer();
+        return blocks.join('');
+      }
+
 
       function showUpdateModal(info) {
         const modal = document.getElementById('app-update-modal');
@@ -7270,7 +7659,7 @@
 
         curEl.textContent = 'v' + info.currentVersion;
         newEl.textContent = 'v' + info.version;
-        notesEl.innerHTML = renderBasicMarkdown(info.notes);
+        notesEl.innerHTML = renderReleaseMarkdown(info.notes, renderMarkdownBasic);
 
         const closeModal = () => {
           modal.classList.add('hidden');
@@ -7336,7 +7725,7 @@
           const tauri = window.__TAURI__;
           if (!tauri || !tauri.core || typeof tauri.core.invoke !== 'function') return;
 
-          const branch = typeof window.APP_BRANCH === 'string' ? window.APP_BRANCH : 'labs';
+          const branch = typeof window.APP_BRANCH === 'string' ? window.APP_BRANCH : 'stable';
           const info = await tauri.core.invoke('check_for_update', { branch });
           if (info && info.version) {
             showUpdateModal(info);
