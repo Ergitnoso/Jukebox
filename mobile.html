@@ -1,280 +1,214 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#07080d" />
   <title>Jukebox</title>
-  <link rel="manifest" href="/Jukebox/manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="/Jukebox/assets/favicons/default.svg" />
+  <!-- Tailwind CSS -->
+  <script src="./assets/js/tailwindcss.js"></script>
+  <!-- Fonts -->
+  <link rel="stylesheet" href="./assets/fonts/fonts.css">
+  <!-- Phosphor Icons -->
+  <link rel="stylesheet" href="./assets/icons/fill/style.css">
+  <link rel="stylesheet" href="./assets/icons/bold/style.css">
+  <!-- PWA Manifest -->
+  <meta name="theme-color" content="#07080d">
+  <link rel="manifest" href="/Jukebox/manifest-default.json">
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="./assets/favicons/default.svg">
+
+  <script>
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              display: ['Orbitron', 'sans-serif'],
+              mono: ['Share Tech Mono', 'monospace'],
+            },
+            colors: {
+              neonPink: 'rgb(var(--theme-neonPink-rgb) / <alpha-value>)',
+              neonCyan: 'rgb(var(--theme-neonCyan-rgb) / <alpha-value>)',
+              neonAmber: 'rgb(var(--theme-neonAmber-rgb) / <alpha-value>)',
+              neonPurple: 'rgb(var(--theme-neonPurple-rgb) / <alpha-value>)',
+              chassisDark: 'rgb(var(--theme-chassisDark-rgb) / <alpha-value>)',
+              chassisPanel: 'rgb(var(--theme-chassisPanel-rgb) / <alpha-value>)',
+            }
+          }
+        }
+      };
+    }
+  </script>
+
   <style>
     :root {
-      --pink: #ff2a85;
-      --cyan: #00f3ff;
-      --amber: #ffb703;
-      --purple: #b5179e;
-      --bg: #07080d;
-      --panel: #0b0c14;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      min-height: 100%;
-      background-color: var(--bg);
-      background-image:
-        radial-gradient(circle at 15% 20%, rgba(255, 42, 133, 0.14) 0%, transparent 45%),
-        radial-gradient(circle at 85% 80%, rgba(0, 243, 255, 0.14) 0%, transparent 45%),
-        linear-gradient(180deg, #07080d 0%, #05060a 100%);
-      color: var(--text);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --theme-neonPink: #ff2a85;
+      --theme-neonPink-rgb: 255 42 133;
+      --theme-neonCyan: #00f3ff;
+      --theme-neonCyan-rgb: 0 243 255;
+      --theme-neonAmber: #ffb703;
+      --theme-neonAmber-rgb: 255 183 3;
+      --theme-neonPurple: #b5179e;
+      --theme-neonPurple-rgb: 181 23 158;
+      --theme-chassisDark: #0b0c14;
+      --theme-chassisDark-rgb: 11 12 20;
+      --theme-chassisPanel: #141625;
+      --theme-chassisPanel-rgb: 20 22 37;
+      --theme-bgBase: #07080d;
+      --theme-bgBase-rgb: 7 8 13;
+      --theme-textPrimary: #f1f5f9;
+      --theme-textPrimary-rgb: 241 245 249;
     }
 
     body {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
+      background-color: var(--theme-bgBase);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgb(var(--theme-neonPink-rgb) / 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 85% 75%, rgb(var(--theme-neonCyan-rgb) / 0.14) 0%, transparent 45%),
+        linear-gradient(180deg, var(--theme-bgBase) 0%, #05060a 100%);
+      color: var(--theme-textPrimary);
+      overflow-x: hidden;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
     }
 
-    .card {
-      width: 100%;
-      max-width: 430px;
-      background: rgba(11, 12, 20, 0.96);
-      border: 2px solid var(--pink);
-      border-radius: 28px 28px 18px 18px;
-      padding: 26px 22px;
+    .jukebox-arch {
+      border-radius: 2.5rem 2.5rem 1.25rem 1.25rem;
       box-shadow:
-        0 0 25px rgba(255, 42, 133, 0.3),
-        0 0 55px rgba(0, 243, 255, 0.15),
-        inset 0 0 20px rgba(255, 42, 133, 0.18);
+        0 0 25px rgb(var(--theme-neonPink-rgb) / 0.35),
+        0 0 60px rgb(var(--theme-neonCyan-rgb) / 0.18),
+        inset 0 0 25px rgb(var(--theme-neonPink-rgb) / 0.25);
+      border: 3px solid var(--theme-neonPink);
       position: relative;
     }
 
-    .card::before {
-      content: "";
+    .jukebox-arch::before {
+      content: '';
       position: absolute;
       inset: 6px;
-      border-radius: 23px 23px 13px 13px;
-      border: 1.5px solid rgba(0, 243, 255, 0.55);
+      border-radius: 2.1rem 2.1rem 1rem 1rem;
+      border: 2px solid rgb(var(--theme-neonCyan-rgb) / 0.65);
+      box-shadow: 0 0 15px rgb(var(--theme-neonCyan-rgb) / 0.4), inset 0 0 12px rgb(var(--theme-neonCyan-rgb) / 0.25);
       pointer-events: none;
+      z-index: 10;
     }
 
-    .header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding-bottom: 16px;
-      margin-bottom: 18px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    .neon-text-pink {
+      text-shadow: 0 0 8px rgb(var(--theme-neonPink-rgb) / 0.8), 0 0 20px rgb(var(--theme-neonPink-rgb) / 0.5);
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
+    .neon-text-cyan {
+      text-shadow: 0 0 8px rgb(var(--theme-neonCyan-rgb) / 0.8), 0 0 20px rgb(var(--theme-neonCyan-rgb) / 0.5);
     }
 
-    .brand img {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      box-shadow: 0 0 18px rgba(255, 42, 133, 0.55);
+    .neon-text-amber {
+      text-shadow: 0 0 8px rgb(var(--theme-neonAmber-rgb) / 0.8), 0 0 18px rgb(var(--theme-neonAmber-rgb) / 0.45);
     }
 
-    .title {
-      margin: 0;
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-shadow: 0 0 10px rgba(255, 42, 133, 0.7);
+    .keypad-btn {
+      background: linear-gradient(180deg, #272b40 0%, #161826 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 4px 0 #0a0b12, 0 6px 12px rgba(0, 0, 0, 0.6);
+      transition: all 0.12s ease;
     }
 
-    .subtitle {
-      margin: 2px 0 0;
-      font-size: 11px;
-      color: var(--muted);
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+    .keypad-btn:hover {
+      border-color: rgb(var(--theme-neonCyan-rgb) / 0.55);
     }
 
-    .badge {
-      padding: 4px 10px;
+    .keypad-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #0a0b12, 0 0 15px rgb(var(--theme-neonCyan-rgb) / 0.6);
+      border-color: var(--theme-neonCyan);
+      color: var(--theme-neonCyan);
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f111c;
       border-radius: 8px;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      background: rgba(0, 243, 255, 0.12);
-      color: var(--cyan);
-      border: 1px solid rgba(0, 243, 255, 0.4);
     }
-
-    .status-box {
-      background: #07090f;
-      border: 1px solid rgba(0, 243, 255, 0.28);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 16px;
+    ::-webkit-scrollbar-thumb {
+      background: #333958;
+      border-radius: 8px;
     }
-
-    .status-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 11px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      color: var(--cyan);
-      margin-bottom: 8px;
-    }
-
-    .dot {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--cyan);
-      margin-right: 6px;
-    }
-
-    .dot.error { background: #f43f5e; }
-    .dot.ok { background: #10b981; }
-    .dot.warn { background: var(--amber); }
-
-    .status-title {
-      margin: 0;
-      font-size: 15px;
-      font-weight: 700;
-      color: #fff;
-    }
-
-    .status-detail {
-      margin: 6px 0 0;
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.45;
-      word-break: break-word;
-    }
-
-    .progress-track {
-      margin-top: 12px;
-      height: 7px;
-      width: 100%;
-      background: #131627;
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--cyan), var(--purple), var(--pink));
-      transition: width 0.2s ease;
-    }
-
-    .meta {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11px;
-      color: var(--muted);
-      margin: 0 0 16px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      display: none;
-    }
-
-    .actions {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .btn {
-      width: 100%;
-      border: none;
-      border-radius: 12px;
-      padding: 12px 16px;
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      cursor: pointer;
-      transition: transform 0.1s ease, opacity 0.15s ease;
-    }
-
-    .btn:active {
-      transform: scale(0.98);
-    }
-
-    .btn-primary {
-      background: linear-gradient(90deg, var(--cyan), #3b82f6);
-      color: #07080d;
-      box-shadow: 0 0 18px rgba(0, 243, 255, 0.35);
-    }
-
-    .btn-install {
-      background: linear-gradient(90deg, var(--pink), var(--purple));
-      color: #fff;
-      box-shadow: 0 0 18px rgba(255, 42, 133, 0.35);
-      display: none;
-    }
-
-    .btn-secondary {
-      background: #171a2b;
-      color: var(--text);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    .hint {
-      margin: 14px 0 0;
-      font-size: 11px;
-      color: var(--muted);
-      text-align: center;
-      line-height: 1.45;
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--theme-neonPink);
     }
   </style>
 </head>
-<body>
-  <main class="card">
-    <div class="header">
-      <div class="brand">
-        <img src="/Jukebox/assets/favicons/default.svg" alt="Jukebox" />
-        <div>
-          <h1 class="title">JUKEBOX</h1>
+<body class="min-h-[100dvh] flex flex-col items-center justify-center p-4 sm:p-6 antialiased selection:bg-neonPink/30 selection:text-white">
+  <main class="jukebox-arch w-full max-w-md bg-chassisDark/95 backdrop-blur-md p-6 sm:p-7 relative">
+    <!-- HEADER -->
+    <header class="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-white/10 relative z-20">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-neonPink to-neonPurple flex items-center justify-center shadow-[0_0_20px_rgba(255,42,133,0.6)] shrink-0">
+          <i class="ph-fill ph-vinyl-record text-2xl text-white animate-spin" style="animation-duration: 8s;"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-display text-2xl font-black tracking-wider text-white neon-text-pink leading-none truncate">
+            JUKEBOX
+          </h1>
+          <span class="text-[10px] font-mono text-slate-400 tracking-wider block mt-1 truncate">
+            MUSIC SELECTION SYSTEM
+          </span>
         </div>
       </div>
-    </div>
 
-    <section class="status-box">
-      <div class="status-row">
-        <span><span id="status-dot" class="dot"></span><span id="status-badge">INITIALIZING</span></span>
-        <span id="progress-label">0%</span>
+      <span class="px-2.5 py-1 rounded-full bg-neonCyan/15 border border-neonCyan/50 text-neonCyan font-mono text-[10px] font-bold tracking-wider shrink-0">
+        MOBILE
+      </span>
+    </header>
+
+    <!-- STATUS BOX -->
+    <section class="bg-[#07090f] rounded-2xl p-4 border border-neonCyan/30 shadow-[inset_0_0_20px_rgba(0,243,255,0.06)] relative z-20">
+      <div class="flex items-center justify-between gap-2 text-[11px] font-mono text-neonCyan mb-2">
+        <span class="flex items-center gap-2 min-w-0">
+          <span id="status-dot" class="w-2 h-2 rounded-full bg-neonCyan animate-pulse shrink-0"></span>
+          <span id="status-badge" class="tracking-wider truncate">INITIALIZING</span>
+        </span>
+        <span id="progress-label" class="text-neonAmber font-bold shrink-0">0%</span>
       </div>
-      <h2 id="status-title" class="status-title">Preparing Jukebox...</h2>
-      <p id="status-detail" class="status-detail">Registering Service Worker and checking local copy.</p>
-      <div class="progress-track">
-        <div id="progress-fill" class="progress-fill"></div>
+
+      <h2 id="status-title" class="font-display text-base font-bold text-white leading-snug">
+        Preparing Jukebox...
+      </h2>
+      <p id="status-detail" class="text-xs text-slate-400 mt-1.5 leading-relaxed break-words">
+        Registering Service Worker and checking local copy.
+      </p>
+
+      <div class="mt-3.5 h-2 w-full bg-[#131627] rounded-full overflow-hidden border border-white/10">
+        <div id="progress-fill" class="h-full w-0 bg-gradient-to-r from-neonCyan via-neonPurple to-neonPink transition-all duration-200"></div>
       </div>
     </section>
 
-    <div id="meta-box" class="meta"></div>
+    <!-- VERSION METADATA -->
+    <div id="meta-box" class="hidden relative z-20 mt-4 px-3.5 py-2.5 rounded-xl bg-[#080910] border border-white/10 font-mono text-[11px] text-slate-400 break-words"></div>
 
-    <div class="actions">
-      <button id="open-btn" type="button" class="btn btn-primary hidden">Open Jukebox</button>
-      <button id="install-btn" type="button" class="btn btn-install">Install app</button>
-      <button id="retry-btn" type="button" class="btn btn-secondary hidden">Retry download</button>
-      <button id="update-btn" type="button" class="btn btn-secondary hidden">Check for updates</button>
+    <!-- ACTIONS -->
+    <div class="relative z-20 mt-4 flex flex-col gap-2.5 empty:hidden">
+      <button id="open-btn" type="button" class="hidden w-full px-5 py-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-display text-xs font-bold tracking-wider flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(0,243,255,0.4)] transition transform active:scale-95 cursor-pointer">
+        <i class="ph-bold ph-play-circle text-lg"></i>
+        <span>Open Jukebox</span>
+      </button>
+
+      <button id="install-btn" type="button" class="hidden w-full px-5 py-3 rounded-2xl bg-gradient-to-r from-neonPink to-neonPurple hover:brightness-110 text-white font-display text-xs font-bold tracking-wider flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(255,42,133,0.45)] transition transform active:scale-95 cursor-pointer">
+        <i class="ph-bold ph-download-simple text-lg"></i>
+        <span>Install app</span>
+      </button>
+
+      <button id="retry-btn" type="button" class="hidden keypad-btn w-full px-5 py-3 rounded-xl font-display text-xs font-bold tracking-wider text-neonAmber flex items-center justify-center gap-2 cursor-pointer">
+        <i class="ph-bold ph-arrow-clockwise text-base"></i>
+        <span>Retry download</span>
+      </button>
+
+      <button id="update-btn" type="button" class="hidden keypad-btn w-full px-5 py-3 rounded-xl font-display text-xs font-bold tracking-wider text-slate-200 flex items-center justify-center gap-2 cursor-pointer">
+        <i class="ph-bold ph-arrows-clockwise text-base"></i>
+        <span>Check for updates</span>
+      </button>
     </div>
   </main>
 
@@ -283,7 +217,7 @@
       'use strict';
 
       const BASE_PATH = '/Jukebox';
-      const SW_URL = `${BASE_PATH}/service-worker.js`;
+      const SW_URL = `${BASE_PATH}/service-worker-default.js`;
       const isManageMode = new URLSearchParams(window.location.search).has('manage');
 
       const statusDot = document.getElementById('status-dot');
@@ -305,7 +239,7 @@
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredPrompt = e;
-        installBtn.style.display = 'block';
+        installBtn.classList.remove('hidden');
       });
 
       installBtn.addEventListener('click', async () => {
@@ -315,18 +249,26 @@
           await deferredPrompt.userChoice;
         } catch (_) {}
         deferredPrompt = null;
-        installBtn.style.display = 'none';
+        installBtn.classList.add('hidden');
       });
 
       openBtn.addEventListener('click', () => {
         window.location.href = `${BASE_PATH}/mobile`;
       });
 
-      function setStatus(badge, title, detail, dotClass = '', percent = null) {
+      function setStatus(badge, title, detail, dotState = '', percent = null) {
         statusBadge.textContent = badge;
         statusTitle.textContent = title;
         statusDetail.textContent = detail;
-        statusDot.className = dotClass ? `dot ${dotClass}` : 'dot';
+
+        const dotClasses = {
+          ok: 'w-2 h-2 rounded-full bg-emerald-400 shrink-0',
+          error: 'w-2 h-2 rounded-full bg-rose-500 shrink-0',
+          warn: 'w-2 h-2 rounded-full bg-neonAmber shrink-0',
+          default: 'w-2 h-2 rounded-full bg-neonCyan animate-pulse shrink-0'
+        };
+        statusDot.className = dotClasses[dotState] || dotClasses.default;
+
         if (typeof percent === 'number') {
           const clamped = Math.max(0, Math.min(100, Math.round(percent)));
           progressFill.style.width = `${clamped}%`;
@@ -336,10 +278,10 @@
 
       function renderMeta(sha, fileCount, updatedAt) {
         if (!sha) {
-          metaBox.style.display = 'none';
+          metaBox.classList.add('hidden');
           return;
         }
-        metaBox.style.display = 'block';
+        metaBox.classList.remove('hidden');
         const shortSha = sha.slice(0, 7);
         const dateStr = updatedAt ? new Date(updatedAt).toLocaleString() : 'Local';
         metaBox.textContent = `Local version: ${shortSha} · ${fileCount || 0} files · ${dateStr}`;

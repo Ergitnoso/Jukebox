@@ -1,0 +1,31 @@
+{
+  "id": "/Jukebox/labs/mobile",
+  "name": "Jukebox Labs",
+  "short_name": "Jukebox Labs",
+  "description": "Jukebox: Test the future of Jukebox first",
+  "start_url": "/Jukebox/labs/mobile",
+  "scope": "/Jukebox/labs",
+  "display": "standalone",
+  "background_color": "#07080d",
+  "theme_color": "#07080d",
+  "icons": [
+    {
+      "src": "/Jukebox/assets/favicons/labs-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/Jukebox/assets/favicons/labs-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/Jukebox/assets/favicons/labs.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

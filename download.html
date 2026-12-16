@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="./assets/icons/bold/style.css">
   <!-- PWA Manifest -->
   <meta name="theme-color" content="#07080d">
-  <link rel="manifest" href="/Jukebox/manifest.json">
+  <link rel="manifest" href="/Jukebox/manifest-default.json">
   <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="./assets/favicons/default.svg">
   
@@ -443,12 +443,7 @@
   <script src="./main.js"></script>
   <script>
     (function () {
-      let deferredInstallPrompt = null;
-
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredInstallPrompt = e;
-      });
+      const DEFAULT_MOBILE_URL = '/Jukebox/mobile?manage=1';
 
       function isMobileDevice() {
         const ua = navigator.userAgent || navigator.vendor || window.opera || '';
@@ -467,50 +462,17 @@
 
         downloadIcon.classList.toggle('ph-windows-logo', !mobile);
         downloadIcon.classList.toggle('ph-device-mobile', mobile);
-        downloadLabel.textContent = mobile ? 'Download Jukebox Mobile' : 'Download Jukebox for Windows';
+        downloadLabel.textContent = mobile ? 'Get Jukebox Mobile' : 'Download Jukebox for Windows';
 
         if (mobile) {
           downloadBtn.removeAttribute('target');
           downloadBtn.removeAttribute('rel');
-          downloadBtn.href = '#install-app';
+          downloadBtn.href = DEFAULT_MOBILE_URL;
         }
       }
 
       document.addEventListener('DOMContentLoaded', async () => {
         applyMobileDownloadUI();
-
-        const stableDownloadBtn = document.getElementById('stable-download-btn');
-        const mobileInstallHint = document.getElementById('mobile-install-hint');
-
-        if (stableDownloadBtn) {
-          stableDownloadBtn.addEventListener('click', async (e) => {
-            if (!isMobileDevice()) return;
-            e.preventDefault();
-
-            if (deferredInstallPrompt) {
-              deferredInstallPrompt.prompt();
-              try {
-                await deferredInstallPrompt.userChoice;
-              } catch (_) {}
-              deferredInstallPrompt = null;
-              if (mobileInstallHint) mobileInstallHint.classList.add('hidden');
-              return;
-            }
-
-            if (mobileInstallHint) {
-              const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-              const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent || '');
-              if (isStandalone) {
-                mobileInstallHint.textContent = 'Jukebox Mobile is already installed on your device.';
-              } else if (isIOS) {
-                mobileInstallHint.textContent = 'Tap Share in Safari and select "Add to Home Screen" to install Jukebox Mobile.';
-              } else {
-                mobileInstallHint.textContent = 'Open your browser menu (⋮) and tap "Install app" to install Jukebox Mobile.';
-              }
-              mobileInstallHint.classList.remove('hidden');
-            }
-          });
-        }
         const {
           fetchGitHubReleases,
           isLabsRelease,

@@ -420,7 +420,7 @@
   function initServiceWorker() {
     if (!('serviceWorker' in navigator)) return;
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/Jukebox/service-worker.js', { scope: '/Jukebox/' }).catch(() => {});
+      navigator.serviceWorker.register('/Jukebox/service-worker-default.js', { scope: '/Jukebox/' }).catch(() => {});
     });
   }
 

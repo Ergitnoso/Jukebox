@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="./assets/icons/bold/style.css">
   <!-- PWA Manifest -->
   <meta name="theme-color" content="#07080d">
-  <link rel="manifest" href="/Jukebox/manifest.json">
+  <link rel="manifest" href="/Jukebox/manifest-labs.json">
   <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="./assets/favicons/labs.svg">
 
@@ -254,9 +254,10 @@
 
             <div id="labs-latest-assets" class="flex flex-col gap-2.5">
               <a id="labs-primary-download" href="https://github.com/Ergitnoso/Jukebox/releases" target="_blank" rel="noopener noreferrer" class="w-full px-5 py-3.5 rounded-2xl bg-gradient-to-r from-[#00f59b] to-[#0084ff] hover:brightness-110 text-slate-950 font-display text-xs sm:text-sm font-bold tracking-wider flex items-center justify-center gap-2 shadow-[0_0_22px_rgba(0,245,155,0.4)] transition">
-                <i class="ph-bold ph-download-simple text-lg"></i>
-                <span>Download Latest Labs Build</span>
+                <i id="labs-primary-download-icon" class="ph-bold ph-download-simple text-lg"></i>
+                <span id="labs-primary-download-label">Download Latest Labs Build</span>
               </a>
+              <p id="labs-mobile-install-hint" class="hidden text-[11px] font-mono text-[#00f59b]/90 bg-white/5 border border-[#00f59b]/30 rounded-xl px-3 py-2 text-center"></p>
             </div>
 
             <p id="labs-fallback-note" class="hidden text-[11px] font-mono text-[#00f59b] flex items-center gap-1.5">
@@ -344,7 +345,78 @@
   <script src="./main.js"></script>
   <script>
     (function () {
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/Jukebox/service-worker-labs.js', { scope: '/Jukebox/labs' }).catch(() => {});
+        });
+      }
+
+      let deferredInstallPrompt = null;
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+      });
+
+      function isMobileDevice() {
+        const ua = navigator.userAgent || navigator.vendor || window.opera || '';
+        const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(ua);
+        const isIPadOS = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+        const isTouchNarrow = window.matchMedia && window.matchMedia('(pointer: coarse)').matches && window.innerWidth <= 1024;
+        return isMobileUA || isIPadOS || isTouchNarrow;
+      }
+
+      function applyMobileLabsDownloadUI() {
+        const mobile = isMobileDevice();
+        const downloadBtn = document.getElementById('labs-primary-download');
+        const downloadIcon = document.getElementById('labs-primary-download-icon');
+        const downloadLabel = document.getElementById('labs-primary-download-label');
+        if (!downloadBtn || !downloadIcon || !downloadLabel) return;
+
+        downloadIcon.className = mobile ? 'ph-fill ph-device-mobile text-lg' : 'ph-bold ph-download-simple text-lg';
+        if (mobile) {
+          downloadLabel.textContent = 'Get Jukebox Labs Mobile';
+          downloadBtn.removeAttribute('target');
+          downloadBtn.removeAttribute('rel');
+          downloadBtn.href = '#install-app';
+        }
+      }
+
       document.addEventListener('DOMContentLoaded', async () => {
+        applyMobileLabsDownloadUI();
+
+        const assetsEl = document.getElementById('labs-latest-assets');
+        if (assetsEl) {
+          assetsEl.addEventListener('click', async (e) => {
+            const btn = e.target.closest('#labs-primary-download');
+            if (!btn || !isMobileDevice()) return;
+            e.preventDefault();
+
+            const mobileInstallHint = document.getElementById('labs-mobile-install-hint');
+            if (deferredInstallPrompt) {
+              deferredInstallPrompt.prompt();
+              try {
+                await deferredInstallPrompt.userChoice;
+              } catch (_) {}
+              deferredInstallPrompt = null;
+              if (mobileInstallHint) mobileInstallHint.classList.add('hidden');
+              return;
+            }
+
+            if (mobileInstallHint) {
+              const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+              const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+              if (isStandalone) {
+                mobileInstallHint.textContent = 'Jukebox Labs Mobile is already installed on your device.';
+              } else if (isIOS) {
+                mobileInstallHint.textContent = 'Tap Share in Safari and select "Add to Home Screen" to install Jukebox Labs Mobile.';
+              } else {
+                mobileInstallHint.textContent = 'Open your browser menu (⋮) and tap "Install app" to install Jukebox Labs Mobile.';
+              }
+              mobileInstallHint.classList.remove('hidden');
+            }
+          });
+        }
         const {
           fetchGitHubReleases,
           isLabsRelease,
@@ -370,7 +442,6 @@
         const typeEl = document.getElementById('labs-latest-type');
         const dateEl = document.getElementById('labs-latest-date');
         const notesEl = document.getElementById('labs-latest-notes');
-        const assetsEl = document.getElementById('labs-latest-assets');
         const historyEl = document.getElementById('labs-history-list');
 
         if (labsReleases.length === 0) {
@@ -391,12 +462,21 @@
         dateEl.textContent = `Published ${formatReleaseDate(latest.published_at)}`;
         notesEl.innerHTML = renderMarkdownBasic(latest.body);
 
+        const mobile = isMobileDevice();
         const assetSize = primaryAsset && primaryAsset.size ? ` (${formatBytes(primaryAsset.size)})` : '';
+        const primaryHref = mobile ? '#install-app' : escapeHtml(primaryAsset.browser_download_url);
+        const primaryAttrs = mobile ? '' : ' target="_blank" rel="noopener noreferrer"';
+        const primaryIconClass = mobile ? 'ph-fill ph-device-mobile text-lg' : 'ph-bold ph-download-simple text-lg';
+        const primaryLabel = mobile
+          ? 'Get Jukebox Labs Mobile'
+          : `Download ${escapeHtml(latest.tag_name)}${assetSize}`;
+
         let buttonsHtml = `
-          <a href="${escapeHtml(primaryAsset.browser_download_url)}" target="_blank" rel="noopener noreferrer" class="w-full px-5 py-3.5 rounded-2xl bg-gradient-to-r from-[#00f59b] to-[#0084ff] hover:brightness-110 text-slate-950 font-display text-xs sm:text-sm font-bold tracking-wider flex items-center justify-center gap-2 shadow-[0_0_22px_rgba(0,245,155,0.4)] transition">
-            <i class="ph-bold ph-download-simple text-lg"></i>
-            <span>Download ${escapeHtml(latest.tag_name)}${assetSize}</span>
+          <a id="labs-primary-download" href="${primaryHref}"${primaryAttrs} class="w-full px-5 py-3.5 rounded-2xl bg-gradient-to-r from-[#00f59b] to-[#0084ff] hover:brightness-110 text-slate-950 font-display text-xs sm:text-sm font-bold tracking-wider flex items-center justify-center gap-2 shadow-[0_0_22px_rgba(0,245,155,0.4)] transition">
+            <i id="labs-primary-download-icon" class="${primaryIconClass}"></i>
+            <span id="labs-primary-download-label">${primaryLabel}</span>
           </a>
+          <p id="labs-mobile-install-hint" class="hidden text-[11px] font-mono text-[#00f59b]/90 bg-white/5 border border-[#00f59b]/30 rounded-xl px-3 py-2 text-center"></p>
         `;
 
         if (Array.isArray(latest.assets) && latest.assets.length > 1) {

@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="./assets/icons/bold/style.css">
   <!-- PWA Manifest -->
   <meta name="theme-color" content="#07080d">
-  <link rel="manifest" href="/Jukebox/manifest.json">
+  <link rel="manifest" href="/Jukebox/manifest-default.json">
   <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="./assets/favicons/default.svg">
 
@@ -955,7 +955,7 @@
           icon.classList.toggle('ph-device-mobile', mobile);
         });
         document.querySelectorAll('[data-download-label]').forEach((label) => {
-          label.textContent = mobile ? 'Download Jukebox Mobile' : 'Download Jukebox for Windows';
+          label.textContent = mobile ? 'Get Jukebox Mobile' : 'Download Jukebox for Windows';
         });
       }
 

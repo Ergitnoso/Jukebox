@@ -1,37 +1,39 @@
 /* =========================================================================
- * JUKEBOX GLOBAL SERVICE WORKER
- * Scope: /Jukebox/
- * - Manages Jukebox Mobile (/Jukebox/mobile) offline shell & player versions
- * - Downloads web/index.html + web/assets/* atomically by GitHub commit SHA
- * - Serves player assets exclusively from local Cache Storage (/Jukebox/mobile-app/)
- * - Never interferes with existing pages (/, /news, /labs, /download, /demo)
+ * JUKEBOX LABS SERVICE WORKER
+ * Scope: /Jukebox/labs
+ * - Manages Jukebox Labs (/Jukebox/labs/mobile) offline shell & player versions
+ * - Downloads web/index.html + web/assets/* atomically from the labs branch
+ * - Serves player assets exclusively from local Cache Storage (/Jukebox/labs/mobile/app/)
+ * - Isolates player storage (localStorage, sessionStorage, IndexedDB) under jb_labs:
+ * - Never interferes with Jukebox Default (/Jukebox/) or other site pages
  * ========================================================================= */
 
 'use strict';
 
 const BASE_PATH = '/Jukebox';
-const MOBILE_PATH = `${BASE_PATH}/mobile`;
-const MOBILE_HTML_PATH = `${BASE_PATH}/mobile.html`;
-const PLAYER_VIRTUAL_PREFIX = `${BASE_PATH}/mobile-app/`;
-const MANIFEST_PATH = `${BASE_PATH}/manifest.json`;
-const ICON_PATH = `${BASE_PATH}/assets/favicons/default.svg`;
+const MOBILE_PATH = `${BASE_PATH}/labs/mobile`;
+const MOBILE_HTML_PATH = `${BASE_PATH}/labs/mobile.html`;
+const PLAYER_VIRTUAL_PREFIX = `${BASE_PATH}/labs/mobile/app/`;
+const MANIFEST_PATH = `${BASE_PATH}/manifest-labs.json`;
+const ICON_PATH = `${BASE_PATH}/assets/favicons/labs.svg`;
 
-const SHELL_CACHE = 'jukebox-mobile-shell-v1';
-const META_CACHE = 'jukebox-meta-v1';
-const META_KEY = `${BASE_PATH}/__jukebox_meta__`;
-const PLAYER_CACHE_PREFIX = 'jukebox-player-';
+const SHELL_CACHE = 'jukebox-labs-shell-v1';
+const META_CACHE = 'jukebox-labs-meta-v1';
+const META_KEY = `${BASE_PATH}/__jukebox_labs_meta__`;
+const PLAYER_CACHE_PREFIX = 'jukebox-labs-player-';
+const STORAGE_PREFIX = 'jb_labs:';
 
 const GITHUB_OWNER = 'Ergitnoso';
 const GITHUB_REPO = 'Jukebox';
-const GITHUB_BRANCH = 'master';
+const GITHUB_BRANCH = 'labs';
 const UPDATE_COOLDOWN_MS = 5 * 60 * 1000; // 5 minutes between automatic background checks
 
 const SHELL_ASSETS = [
   MOBILE_PATH,
   MANIFEST_PATH,
   ICON_PATH,
-  `${BASE_PATH}/assets/favicons/icon-192.png`,
-  `${BASE_PATH}/assets/favicons/icon-512.png`
+  `${BASE_PATH}/assets/favicons/labs-192.png`,
+  `${BASE_PATH}/assets/favicons/labs-512.png`
 ];
 
 const MIME_TYPES = {
@@ -112,6 +114,101 @@ async function purgeOldPlayerCaches(keepSha) {
   );
 }
 
+function buildStorageIsolationScript() {
+  return `
+<script>
+(function () {
+  var PREFIX = ${JSON.stringify(STORAGE_PREFIX)};
+  function wrapStorage(propName) {
+    try {
+      var real = window[propName];
+      if (!real) return;
+      function prefixedKeys() {
+        var out = [];
+        for (var i = 0; i < real.length; i++) {
+          var k = real.key(i);
+          if (k && k.indexOf(PREFIX) === 0) out.push(k.slice(PREFIX.length));
+        }
+        return out;
+      }
+      var api = {
+        getItem: function (k) { return real.getItem(PREFIX + String(k)); },
+        setItem: function (k, v) { real.setItem(PREFIX + String(k), String(v)); },
+        removeItem: function (k) { real.removeItem(PREFIX + String(k)); },
+        clear: function () {
+          var keys = prefixedKeys();
+          for (var i = 0; i < keys.length; i++) real.removeItem(PREFIX + keys[i]);
+        },
+        key: function (i) {
+          var keys = prefixedKeys();
+          return i >= 0 && i < keys.length ? keys[i] : null;
+        }
+      };
+      var proxy = new Proxy(api, {
+        get: function (target, prop) {
+          if (prop === 'length') return prefixedKeys().length;
+          if (prop in target) return typeof target[prop] === 'function' ? target[prop].bind(target) : target[prop];
+          return real.getItem(PREFIX + String(prop));
+        },
+        set: function (target, prop, value) {
+          if (prop in target) return false;
+          real.setItem(PREFIX + String(prop), String(value));
+          return true;
+        },
+        deleteProperty: function (target, prop) {
+          real.removeItem(PREFIX + String(prop));
+          return true;
+        },
+        has: function (target, prop) {
+          return prop in target || real.getItem(PREFIX + String(prop)) !== null;
+        },
+        ownKeys: function () {
+          return prefixedKeys();
+        },
+        getOwnPropertyDescriptor: function (target, prop) {
+          var val = real.getItem(PREFIX + String(prop));
+          if (val === null) return undefined;
+          return { enumerable: true, configurable: true, writable: true, value: val };
+        }
+      });
+      Object.defineProperty(window, propName, {
+        configurable: true,
+        enumerable: true,
+        get: function () { return proxy; }
+      });
+    } catch (_) {}
+  }
+  wrapStorage('localStorage');
+  wrapStorage('sessionStorage');
+
+  try {
+    if (window.indexedDB) {
+      var idb = window.indexedDB;
+      var origOpen = idb.open.bind(idb);
+      var origDelete = idb.deleteDatabase.bind(idb);
+      idb.open = function (name, version) {
+        var scoped = PREFIX + String(name);
+        return arguments.length > 1 ? origOpen(scoped, version) : origOpen(scoped);
+      };
+      idb.deleteDatabase = function (name) {
+        return origDelete(PREFIX + String(name));
+      };
+      if (typeof idb.databases === 'function') {
+        var origDatabases = idb.databases.bind(idb);
+        idb.databases = function () {
+          return origDatabases().then(function (list) {
+            return list
+              .filter(function (d) { return d && typeof d.name === 'string' && d.name.indexOf(PREFIX) === 0; })
+              .map(function (d) { return { name: d.name.slice(PREFIX.length), version: d.version }; });
+          });
+        };
+      }
+    }
+  } catch (_) {}
+})();
+</script>`;
+}
+
 function preparePlayerHtml(rawHtml, sha) {
   let html = rawHtml;
 
@@ -122,7 +219,8 @@ function preparePlayerHtml(rawHtml, sha) {
     `<base href="${PLAYER_VIRTUAL_PREFIX}">`,
     `<meta name="theme-color" content="#07080d">`,
     `<link rel="manifest" href="${MANIFEST_PATH}">`,
-    `<link rel="icon" type="image/svg+xml" href="${ICON_PATH}">`
+    `<link rel="icon" type="image/svg+xml" href="${ICON_PATH}">`,
+    buildStorageIsolationScript()
   ].join('\n  ');
 
   if (/<head[^>]*>/i.test(html)) {
@@ -138,7 +236,7 @@ function preparePlayerHtml(rawHtml, sha) {
   if (!('serviceWorker' in navigator)) return;
   window.__JUKEBOX_MOBILE_SHA__ = ${JSON.stringify(sha)};
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('${BASE_PATH}/service-worker.js', { scope: '${BASE_PATH}/' })
+    navigator.serviceWorker.register('${BASE_PATH}/service-worker-labs.js', { scope: '${BASE_PATH}/labs' })
       .then(function (reg) {
         var target = reg.active || navigator.serviceWorker.controller;
         if (target) {
@@ -154,13 +252,13 @@ function preparePlayerHtml(rawHtml, sha) {
       if (document.getElementById('jb-pwa-update-toast')) return;
       var toast = document.createElement('div');
       toast.id = 'jb-pwa-update-toast';
-      toast.style.cssText = 'position:fixed;bottom:16px;right:16px;z-index:99999;background:#0b0c14;border:1px solid #00f3ff;color:#f1f5f9;padding:10px 14px;border-radius:12px;font-family:sans-serif;font-size:12px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 25px rgba(0,0,0,0.6);';
+      toast.style.cssText = 'position:fixed;bottom:16px;right:16px;z-index:99999;background:#0b0c14;border:1px solid #00f59b;color:#f1f5f9;padding:10px 14px;border-radius:12px;font-family:sans-serif;font-size:12px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 25px rgba(0,0,0,0.6);';
       var text = document.createElement('span');
-      text.textContent = 'Nueva versión de Jukebox lista';
+      text.textContent = 'New version of Jukebox Labs ready';
       var btn = document.createElement('button');
       btn.type = 'button';
-      btn.textContent = 'Actualizar';
-      btn.style.cssText = 'background:#00f3ff;color:#07080d;border:none;border-radius:8px;padding:5px 10px;font-weight:700;cursor:pointer;font-size:11px;';
+      btn.textContent = 'Update';
+      btn.style.cssText = 'background:#00f59b;color:#07080d;border:none;border-radius:8px;padding:5px 10px;font-weight:700;cursor:pointer;font-size:11px;';
       btn.onclick = function () { window.location.reload(); };
       var closeBtn = document.createElement('button');
       closeBtn.type = 'button';
@@ -192,7 +290,7 @@ async function broadcastStatus(payload) {
   }
 }
 
-async function fetchLatestMasterSha() {
+async function fetchLatestLabsSha() {
   const res = await fetch(
     `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/commits/${GITHUB_BRANCH}`,
     {
@@ -205,7 +303,7 @@ async function fetchLatestMasterSha() {
   }
   const data = await res.json();
   if (!data || typeof data.sha !== 'string' || !data.sha.trim()) {
-    throw new Error('No se pudo obtener el SHA del último commit.');
+    throw new Error('Could not retrieve the latest commit SHA.');
   }
   return data.sha.trim();
 }
@@ -223,14 +321,14 @@ async function fetchRepoTreeFiles(sha) {
   }
   const data = await res.json();
   if (!data || !Array.isArray(data.tree)) {
-    throw new Error('Árbol de archivos inválido en GitHub API.');
+    throw new Error('Invalid file tree returned by GitHub API.');
   }
   const files = data.tree
     .filter((item) => item.type === 'blob' && (item.path === 'web/index.html' || item.path.startsWith('web/assets/')))
     .map((item) => item.path);
 
   if (!files.includes('web/index.html') || files.length < 2) {
-    throw new Error('Faltan archivos requeridos en web/ del repositorio.');
+    throw new Error('Missing required files in web/ of the repository.');
   }
   return files;
 }
@@ -253,7 +351,7 @@ async function runCheckAndUpdate({ force = false, background = false } = {}) {
 
   let latestSha;
   try {
-    latestSha = await fetchLatestMasterSha();
+    latestSha = await fetchLatestLabsSha();
   } catch (err) {
     await broadcastStatus({
       status: 'error',
@@ -301,7 +399,7 @@ async function runCheckAndUpdate({ force = false, background = false } = {}) {
           const rawUrl = `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/${latestSha}/${repoPath}`;
           const res = await fetch(rawUrl, { cache: 'no-store' });
           if (!res.ok) {
-            throw new Error(`Error HTTP ${res.status} al descargar ${repoPath}`);
+            throw new Error(`HTTP ${res.status} error while downloading ${repoPath}`);
           }
 
           const relPath = repoPath.slice('web/'.length); // 'index.html' or 'assets/...'
@@ -311,7 +409,7 @@ async function runCheckAndUpdate({ force = false, background = false } = {}) {
           if (relPath === 'index.html') {
             const rawHtml = await res.text();
             if (!rawHtml.trim()) {
-              throw new Error('web/index.html vacío.');
+              throw new Error('web/index.html is empty.');
             }
             const prepared = preparePlayerHtml(rawHtml, latestSha);
             await cache.put(
@@ -324,7 +422,7 @@ async function runCheckAndUpdate({ force = false, background = false } = {}) {
           } else {
             const buf = await res.arrayBuffer();
             if (buf.byteLength === 0 && relPath.endsWith('.js')) {
-              throw new Error(`Archivo vacío: ${repoPath}`);
+              throw new Error(`Empty file: ${repoPath}`);
             }
             await cache.put(
               cacheUrl,
@@ -350,7 +448,7 @@ async function runCheckAndUpdate({ force = false, background = false } = {}) {
     // Verify integrity of the newly populated cache before activating
     const isComplete = await verifyPlayerCache(latestSha, total);
     if (!isComplete) {
-      throw new Error('La verificación de integridad de la descarga falló.');
+      throw new Error('Download integrity verification failed.');
     }
 
     // Atomically activate new version
@@ -458,7 +556,7 @@ async function handleShellRequest(request, url) {
   } catch (_) {
     const cached = await shellCache.match(canonicalKey);
     if (cached) return cached;
-    return new Response('Jukebox Mobile está sin conexión y aún no se ha guardado en caché.', {
+    return new Response('Jukebox Labs is offline and has not been cached yet.', {
       status: 503,
       headers: { 'Content-Type': 'text/plain; charset=utf-8' }
     });
@@ -486,7 +584,7 @@ async function handleMobileRoute(request, url) {
 async function handleVirtualPlayerAsset(url) {
   const meta = await readMeta();
   if (!meta || !meta.activeSha) {
-    return new Response('No hay ninguna versión de Jukebox Mobile descargada.', {
+    return new Response('No version of Jukebox Labs has been downloaded.', {
       status: 503,
       headers: { 'Content-Type': 'text/plain; charset=utf-8' }
     });
@@ -499,7 +597,7 @@ async function handleVirtualPlayerAsset(url) {
     return match;
   }
 
-  return new Response('Recurso no encontrado en la caché local de Jukebox Mobile.', {
+  return new Response('Resource not found in the local Jukebox Labs cache.', {
     status: 404,
     headers: { 'Content-Type': 'text/plain; charset=utf-8' }
   });
@@ -512,24 +610,23 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // 1. Virtual player assets (/Jukebox/mobile-app/*) -> strictly local Cache Storage
+  // 1. Virtual player assets (/Jukebox/labs/mobile/app/*) -> strictly local Cache Storage
   if (url.pathname.startsWith(PLAYER_VIRTUAL_PREFIX)) {
     event.respondWith(handleVirtualPlayerAsset(url));
     return;
   }
 
-  // 2. Jukebox Mobile entry (/Jukebox/mobile or /Jukebox/mobile.html)
+  // 2. Jukebox Labs Mobile entry (/Jukebox/labs/mobile or /Jukebox/labs/mobile.html)
   if (url.pathname === MOBILE_PATH || url.pathname === MOBILE_HTML_PATH) {
     event.respondWith(handleMobileRoute(req, url));
     return;
   }
 
-  // 3. Shared PWA manifest & icon -> network-first with SHELL_CACHE fallback
+  // 3. Labs PWA manifest & icon -> network-first with SHELL_CACHE fallback
   if (url.pathname === MANIFEST_PATH || url.pathname === ICON_PATH) {
     event.respondWith(handleShellRequest(req, url));
     return;
   }
 
-  // 4. All other routes (/, /news, /labs, /download, /demo, /assets/*, /main.js)
-  // Do NOT intercept: preserve exact normal site behavior.
+  // 4. All other routes are left untouched.
 });

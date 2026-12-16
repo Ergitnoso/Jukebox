@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jukebox Labs</title>
+  <!-- Tailwind CSS -->
+  <script src="/Jukebox/assets/js/tailwindcss.js"></script>
+  <!-- Fonts -->
+  <link rel="stylesheet" href="/Jukebox/assets/fonts/fonts.css">
+  <!-- Phosphor Icons -->
+  <link rel="stylesheet" href="/Jukebox/assets/icons/fill/style.css">
+  <link rel="stylesheet" href="/Jukebox/assets/icons/bold/style.css">
+  <!-- PWA Manifest -->
+  <meta name="theme-color" content="#07080d">
+  <link rel="manifest" href="/Jukebox/manifest-labs.json">
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="/Jukebox/assets/favicons/labs.svg">
+
+  <script>
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              display: ['Orbitron', 'sans-serif'],
+              mono: ['Share Tech Mono', 'monospace'],
+            },
+            colors: {
+              labsMint: 'rgb(var(--theme-labsMint-rgb) / <alpha-value>)',
+              labsBlue: 'rgb(var(--theme-labsBlue-rgb) / <alpha-value>)',
+              neonAmber: 'rgb(var(--theme-neonAmber-rgb) / <alpha-value>)',
+              chassisDark: 'rgb(var(--theme-chassisDark-rgb) / <alpha-value>)',
+              chassisPanel: 'rgb(var(--theme-chassisPanel-rgb) / <alpha-value>)',
+            }
+          }
+        }
+      };
+    }
+  </script>
+
+  <style>
+    :root {
+      --theme-labsMint: #00f59b;
+      --theme-labsMint-rgb: 0 245 155;
+      --theme-labsBlue: #0084ff;
+      --theme-labsBlue-rgb: 0 132 255;
+      --theme-neonAmber: #ffb703;
+      --theme-neonAmber-rgb: 255 183 3;
+      --theme-chassisDark: #0b0c14;
+      --theme-chassisDark-rgb: 11 12 20;
+      --theme-chassisPanel: #141625;
+      --theme-chassisPanel-rgb: 20 22 37;
+      --theme-bgBase: #07080d;
+      --theme-bgBase-rgb: 7 8 13;
+      --theme-textPrimary: #f1f5f9;
+      --theme-textPrimary-rgb: 241 245 249;
+    }
+
+    body {
+      background-color: var(--theme-bgBase);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgb(var(--theme-labsMint-rgb) / 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 85% 75%, rgb(var(--theme-labsBlue-rgb) / 0.16) 0%, transparent 45%),
+        linear-gradient(180deg, var(--theme-bgBase) 0%, #05060a 100%);
+      color: var(--theme-textPrimary);
+      overflow-x: hidden;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    .jukebox-arch {
+      border-radius: 2.5rem 2.5rem 1.25rem 1.25rem;
+      box-shadow:
+        0 0 25px rgb(var(--theme-labsMint-rgb) / 0.32),
+        0 0 60px rgb(var(--theme-labsBlue-rgb) / 0.22),
+        inset 0 0 25px rgb(var(--theme-labsMint-rgb) / 0.18);
+      border: 3px solid var(--theme-labsMint);
+      position: relative;
+    }
+
+    .jukebox-arch::before {
+      content: '';
+      position: absolute;
+      inset: 6px;
+      border-radius: 2.1rem 2.1rem 1rem 1rem;
+      border: 2px solid rgb(var(--theme-labsBlue-rgb) / 0.65);
+      box-shadow: 0 0 15px rgb(var(--theme-labsBlue-rgb) / 0.4), inset 0 0 12px rgb(var(--theme-labsMint-rgb) / 0.22);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .neon-text-labs {
+      text-shadow: 0 0 8px rgb(var(--theme-labsMint-rgb) / 0.8), 0 0 20px rgb(var(--theme-labsBlue-rgb) / 0.55);
+    }
+
+    .keypad-btn {
+      background: linear-gradient(180deg, #272b40 0%, #161826 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 4px 0 #0a0b12, 0 6px 12px rgba(0, 0, 0, 0.6);
+      transition: all 0.12s ease;
+    }
+
+    .keypad-btn:hover {
+      border-color: rgb(var(--theme-labsMint-rgb) / 0.55);
+    }
+
+    .keypad-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #0a0b12, 0 0 15px rgb(var(--theme-labsMint-rgb) / 0.6);
+      border-color: var(--theme-labsMint);
+      color: var(--theme-labsMint);
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f111c;
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #333958;
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--theme-labsMint);
+    }
+  </style>
+</head>
+<body class="min-h-[100dvh] flex flex-col items-center justify-center p-4 sm:p-6 antialiased selection:bg-labsMint/30 selection:text-white">
+  <main class="jukebox-arch w-full max-w-md bg-chassisDark/95 backdrop-blur-md p-6 sm:p-7 relative">
+    <!-- HEADER -->
+    <header class="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-white/10 relative z-20">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-labsMint to-labsBlue flex items-center justify-center shadow-[0_0_20px_rgba(0,245,155,0.45)] shrink-0">
+          <i class="ph-fill ph-vinyl-record text-2xl text-white animate-spin" style="animation-duration: 8s;"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-display text-2xl font-black tracking-wider text-white neon-text-labs leading-none truncate">
+            JUKEBOX
+          </h1>
+          <span class="text-[10px] font-mono text-slate-400 tracking-wider block mt-1 truncate">
+            EXPERIMENTAL LABS BUILD
+          </span>
+        </div>
+      </div>
+
+      <span class="px-2.5 py-1 rounded-full bg-labsMint/15 border border-labsMint/50 text-labsMint font-mono text-[10px] font-bold tracking-wider shrink-0">
+        LABS
+      </span>
+    </header>
+
+    <!-- STATUS BOX -->
+    <section class="bg-[#07090f] rounded-2xl p-4 border border-labsMint/30 shadow-[inset_0_0_20px_rgba(0,245,155,0.06)] relative z-20">
+      <div class="flex items-center justify-between gap-2 text-[11px] font-mono text-labsMint mb-2">
+        <span class="flex items-center gap-2 min-w-0">
+          <span id="status-dot" class="w-2 h-2 rounded-full bg-labsMint animate-pulse shrink-0"></span>
+          <span id="status-badge" class="tracking-wider truncate">INITIALIZING</span>
+        </span>
+        <span id="progress-label" class="text-neonAmber font-bold shrink-0">0%</span>
+      </div>
+
+      <h2 id="status-title" class="font-display text-base font-bold text-white leading-snug">
+        Preparing Jukebox Labs...
+      </h2>
+      <p id="status-detail" class="text-xs text-slate-400 mt-1.5 leading-relaxed break-words">
+        Registering Service Worker and checking local copy.
+      </p>
+
+      <div class="mt-3.5 h-2 w-full bg-[#131627] rounded-full overflow-hidden border border-white/10">
+        <div id="progress-fill" class="h-full w-0 bg-gradient-to-r from-labsMint to-labsBlue transition-all duration-200"></div>
+      </div>
+    </section>
+
+    <!-- VERSION METADATA -->
+    <div id="meta-box" class="hidden relative z-20 mt-4 px-3.5 py-2.5 rounded-xl bg-[#080910] border border-white/10 font-mono text-[11px] text-slate-400 break-words"></div>
+
+    <!-- ACTIONS -->
+    <div class="relative z-20 mt-4 flex flex-col gap-2.5 empty:hidden">
+      <button id="open-btn" type="button" class="hidden w-full px-5 py-3 rounded-2xl bg-gradient-to-r from-labsMint to-labsBlue hover:brightness-110 text-slate-950 font-display text-xs font-bold tracking-wider flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(0,245,155,0.4)] transition transform active:scale-95 cursor-pointer">
+        <i class="ph-bold ph-play-circle text-lg"></i>
+        <span>Open Jukebox Labs</span>
+      </button>
+
+      <button id="install-btn" type="button" class="hidden w-full px-5 py-3 rounded-2xl bg-gradient-to-r from-labsBlue to-labsMint hover:brightness-110 text-slate-950 font-display text-xs font-bold tracking-wider flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(0,132,255,0.45)] transition transform active:scale-95 cursor-pointer">
+        <i class="ph-bold ph-download-simple text-lg"></i>
+        <span>Install Jukebox Labs</span>
+      </button>
+
+      <button id="retry-btn" type="button" class="hidden keypad-btn w-full px-5 py-3 rounded-xl font-display text-xs font-bold tracking-wider text-neonAmber flex items-center justify-center gap-2 cursor-pointer">
+        <i class="ph-bold ph-arrow-clockwise text-base"></i>
+        <span>Retry download</span>
+      </button>
+
+      <button id="update-btn" type="button" class="hidden keypad-btn w-full px-5 py-3 rounded-xl font-display text-xs font-bold tracking-wider text-slate-200 flex items-center justify-center gap-2 cursor-pointer">
+        <i class="ph-bold ph-arrows-clockwise text-base"></i>
+        <span>Check for updates</span>
+      </button>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const BASE_PATH = '/Jukebox';
+      const LABS_PATH = `${BASE_PATH}/labs/mobile`;
+      const SW_URL = `${BASE_PATH}/service-worker-labs.js`;
+      const isManageMode = new URLSearchParams(window.location.search).has('manage');
+
+      const statusDot = document.getElementById('status-dot');
+      const statusBadge = document.getElementById('status-badge');
+      const progressLabel = document.getElementById('progress-label');
+      const statusTitle = document.getElementById('status-title');
+      const statusDetail = document.getElementById('status-detail');
+      const progressFill = document.getElementById('progress-fill');
+      const metaBox = document.getElementById('meta-box');
+      const openBtn = document.getElementById('open-btn');
+      const installBtn = document.getElementById('install-btn');
+      const retryBtn = document.getElementById('retry-btn');
+      const updateBtn = document.getElementById('update-btn');
+
+      let deferredPrompt = null;
+      let swRegistration = null;
+      let currentActiveSha = null;
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        installBtn.classList.remove('hidden');
+      });
+
+      installBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        try {
+          await deferredPrompt.userChoice;
+        } catch (_) {}
+        deferredPrompt = null;
+        installBtn.classList.add('hidden');
+      });
+
+      openBtn.addEventListener('click', () => {
+        window.location.href = LABS_PATH;
+      });
+
+      function setStatus(badge, title, detail, dotState = '', percent = null) {
+        statusBadge.textContent = badge;
+        statusTitle.textContent = title;
+        statusDetail.textContent = detail;
+
+        const dotClasses = {
+          ok: 'w-2 h-2 rounded-full bg-emerald-400 shrink-0',
+          error: 'w-2 h-2 rounded-full bg-rose-500 shrink-0',
+          warn: 'w-2 h-2 rounded-full bg-neonAmber shrink-0',
+          default: 'w-2 h-2 rounded-full bg-labsMint animate-pulse shrink-0'
+        };
+        statusDot.className = dotClasses[dotState] || dotClasses.default;
+
+        if (typeof percent === 'number') {
+          const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+          progressFill.style.width = `${clamped}%`;
+          progressLabel.textContent = `${clamped}%`;
+        }
+      }
+
+      function renderMeta(sha, fileCount, updatedAt) {
+        if (!sha) {
+          metaBox.classList.add('hidden');
+          return;
+        }
+        metaBox.classList.remove('hidden');
+        const shortSha = sha.slice(0, 7);
+        const dateStr = updatedAt ? new Date(updatedAt).toLocaleString() : 'Local';
+        metaBox.textContent = `Local Labs version: ${shortSha} · ${fileCount || 0} files · ${dateStr}`;
+      }
+
+      async function getActiveWorker() {
+        if (!swRegistration) {
+          swRegistration = await navigator.serviceWorker.register(SW_URL, { scope: `${BASE_PATH}/labs` });
+        }
+        if (swRegistration.active) {
+          return swRegistration.active;
+        }
+        const pending = swRegistration.installing || swRegistration.waiting;
+        if (pending) {
+          await new Promise((resolve) => {
+            if (pending.state === 'activated') {
+              resolve();
+              return;
+            }
+            pending.addEventListener('statechange', () => {
+              if (pending.state === 'activated') resolve();
+            });
+          });
+        }
+        return swRegistration.active || navigator.serviceWorker.controller;
+      }
+
+      async function requestCheck(force) {
+        retryBtn.classList.add('hidden');
+        try {
+          const worker = await getActiveWorker();
+          if (!worker) {
+            throw new Error('Service Worker is not active yet. Reload the page.');
+          }
+          worker.postMessage({ type: 'CHECK_UPDATE', force: Boolean(force), background: false });
+        } catch (err) {
+          setStatus('ERROR', 'Could not start', err.message, 'error', 0);
+          retryBtn.classList.remove('hidden');
+        }
+      }
+
+      retryBtn.addEventListener('click', () => requestCheck(true));
+      updateBtn.addEventListener('click', () => requestCheck(true));
+
+      navigator.serviceWorker.addEventListener('message', (event) => {
+        const msg = event.data;
+        if (!msg || msg.type !== 'SW_STATUS') return;
+
+        if (msg.activeSha) {
+          currentActiveSha = msg.activeSha;
+        }
+
+        if (msg.status === 'info') {
+          renderMeta(msg.activeSha, msg.fileCount, msg.updatedAt);
+          if (msg.activeSha) {
+            openBtn.classList.remove('hidden');
+            updateBtn.classList.remove('hidden');
+            setStatus('READY', 'Jukebox Labs installed', 'Local copy is ready for offline use.', 'ok', 100);
+          } else {
+            requestCheck(false);
+          }
+          return;
+        }
+
+        if (msg.status === 'checking') {
+          setStatus('CHECKING', 'Checking latest version on GitHub...', 'Verifying latest commit on labs.', '', 15);
+          return;
+        }
+
+        if (msg.status === 'downloading') {
+          const pct = msg.total ? 20 + (msg.completed / msg.total) * 75 : 30;
+          setStatus(
+            'DOWNLOADING',
+            `Downloading Jukebox Labs (${msg.sha ? msg.sha.slice(0, 7) : ''})`,
+            `File ${msg.completed || 0} of ${msg.total || '...'}`,
+            '',
+            pct
+          );
+          return;
+        }
+
+        if (msg.status === 'ready' || msg.status === 'updated' || msg.status === 'up-to-date') {
+          currentActiveSha = msg.sha || currentActiveSha;
+          renderMeta(currentActiveSha, msg.fileCount, new Date().toISOString());
+          setStatus('READY', 'Jukebox Labs ready offline', 'All player files have been saved locally.', 'ok', 100);
+          openBtn.classList.remove('hidden');
+          updateBtn.classList.remove('hidden');
+
+          if (navigator.storage && typeof navigator.storage.persist === 'function') {
+            navigator.storage.persist().catch(() => {});
+          }
+
+          if (!isManageMode) {
+            setTimeout(() => {
+              window.location.replace(LABS_PATH);
+            }, 450);
+          }
+          return;
+        }
+
+        if (msg.status === 'error') {
+          if (msg.activeSha) {
+            openBtn.classList.remove('hidden');
+            updateBtn.classList.remove('hidden');
+            setStatus(
+              'OFFLINE',
+              'No connection or network error',
+              `Keeping local version (${msg.activeSha.slice(0, 7)}). Detail: ${msg.message || 'no response'}`,
+              'warn',
+              100
+            );
+          } else {
+            retryBtn.classList.remove('hidden');
+            setStatus(
+              'ERROR',
+              'Could not download Jukebox Labs',
+              msg.message || 'Check your internet connection and try again.',
+              'error',
+              0
+            );
+          }
+        }
+      });
+
+      async function init() {
+        if (!('serviceWorker' in navigator)) {
+          setStatus('UNSUPPORTED', 'Service Worker unavailable', 'This browser does not support Service Workers for offline use.', 'error', 0);
+          return;
+        }
+
+        try {
+          const worker = await getActiveWorker();
+          if (isManageMode) {
+            worker.postMessage({ type: 'GET_STATUS' });
+          } else {
+            worker.postMessage({ type: 'CHECK_UPDATE', force: false, background: false });
+          }
+        } catch (err) {
+          setStatus('ERROR', 'Registration error', err.message, 'error', 0);
+          retryBtn.classList.remove('hidden');
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
