@@ -115,6 +115,53 @@
       transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
+    .prose-release h2 {
+      color: rgb(var(--theme-neonCyan-rgb)) !important;
+    }
+
+    .prose-release h3,
+    .prose-release h3 *,
+    .prose-release h4,
+    .prose-release h4 * {
+      text-transform: none !important;
+    }
+
+    .prose-release blockquote {
+      border-left: 3px solid rgb(var(--theme-neonCyan-rgb) / 0.8);
+      background: rgb(var(--theme-neonCyan-rgb) / 0.06);
+      padding: 0.625rem 1rem;
+      margin: 0.75rem 0;
+      border-radius: 0 0.75rem 0.75rem 0;
+      color: #cbd5e1;
+    }
+
+    .prose-release blockquote > :first-child {
+      margin-top: 0;
+    }
+
+    .prose-release blockquote > :last-child {
+      margin-bottom: 0;
+    }
+
+    .prose-release ul,
+    .prose-release ol {
+      list-style-position: outside;
+      padding-left: 1.5rem;
+    }
+
+    .prose-release ul {
+      list-style-type: disc;
+    }
+
+    .prose-release ol {
+      list-style-type: decimal;
+    }
+
+    .prose-release li {
+      list-style-position: outside;
+      padding-left: 0.25rem;
+    }
+
     .feature-card:hover {
       transform: translateY(-2px);
       border-color: rgb(var(--theme-labsMint-rgb) / 0.5);
@@ -248,7 +295,7 @@
               <p id="labs-latest-date" class="text-xs font-mono text-slate-400 mt-1">Checking GitHub Releases...</p>
             </div>
 
-            <div id="labs-latest-notes" class="bg-[#080910] border border-white/10 rounded-2xl p-3.5 max-h-44 overflow-y-auto text-xs text-slate-300">
+            <div id="labs-latest-notes" class="prose-release bg-[#080910] border border-white/10 rounded-2xl p-3.5 max-h-44 overflow-y-auto text-xs text-slate-300">
               Fetching release notes...
             </div>
 
@@ -417,6 +464,105 @@
             }
           });
         }
+      function renderHeadingLine(line, renderMarkdownBasic) {
+        const rawHeading = line.replace(/^\s*###\s+/, '');
+        const rendered = renderMarkdownBasic(line);
+        const tmp = document.createElement('div');
+        tmp.innerHTML = rendered;
+
+        if (
+          tmp.textContent &&
+          tmp.textContent === tmp.textContent.toUpperCase() &&
+          rawHeading !== rawHeading.toUpperCase()
+        ) {
+          let j = 0;
+          function restoreCase(node) {
+            if (node.nodeType === Node.TEXT_NODE) {
+              let out = '';
+              for (const ch of node.nodeValue) {
+                let found = -1;
+                for (let k = j; k < rawHeading.length; k++) {
+                  if (rawHeading[k].toUpperCase() === ch.toUpperCase()) {
+                    found = k;
+                    break;
+                  }
+                }
+                if (found !== -1) {
+                  out += rawHeading[found];
+                  j = found + 1;
+                } else {
+                  out += ch;
+                }
+              }
+              node.nodeValue = out;
+            } else {
+              node.childNodes.forEach(restoreCase);
+            }
+          }
+          restoreCase(tmp);
+          return tmp.innerHTML;
+        }
+
+        return rendered;
+      }
+
+      function renderReleaseMarkdown(markdown, renderMarkdownBasic) {
+        if (!markdown || !String(markdown).trim()) return renderMarkdownBasic('');
+
+        const lines = String(markdown).replace(/\r\n?/g, '\n').split('\n');
+        const blocks = [];
+        let buffer = [];
+        let inQuote = false;
+        let inCodeFence = false;
+
+        function flushBuffer() {
+          if (buffer.length === 0) return;
+          const chunk = buffer.join('\n');
+          buffer = [];
+          if (!chunk.trim()) return;
+          if (inQuote) {
+            const innerHtml = renderReleaseMarkdown(chunk, renderMarkdownBasic);
+            blocks.push(`<blockquote>${innerHtml}</blockquote>`);
+          } else {
+            blocks.push(renderMarkdownBasic(chunk));
+          }
+        }
+
+        for (const line of lines) {
+          if (/^\s*```/.test(line)) {
+            if (inQuote) {
+              flushBuffer();
+              inQuote = false;
+            }
+            inCodeFence = !inCodeFence;
+            buffer.push(line);
+            continue;
+          }
+
+          if (!inCodeFence && /^\s*>/.test(line)) {
+            if (!inQuote) {
+              flushBuffer();
+              inQuote = true;
+            }
+            buffer.push(line.replace(/^\s*>\s?/, ''));
+          } else {
+            if (inQuote) {
+              flushBuffer();
+              inQuote = false;
+            }
+            if (!inCodeFence && /^\s*###\s+/.test(line)) {
+              flushBuffer();
+              blocks.push(renderHeadingLine(line, renderMarkdownBasic));
+              continue;
+            }
+            buffer.push(line);
+          }
+        }
+
+        flushBuffer();
+        return blocks.join('');
+      }
+
         const {
           fetchGitHubReleases,
           isLabsRelease,
@@ -460,7 +606,7 @@
         versionEl.textContent = latest.tag_name || latest.name;
         typeEl.textContent = parsed.channelType === 'rc' ? 'RELEASE CANDIDATE' : 'EXPERIMENTAL BUILD';
         dateEl.textContent = `Published ${formatReleaseDate(latest.published_at)}`;
-        notesEl.innerHTML = renderMarkdownBasic(latest.body);
+        notesEl.innerHTML = renderReleaseMarkdown(latest.body, renderMarkdownBasic);
 
         const mobile = isMobileDevice();
         const assetSize = primaryAsset && primaryAsset.size ? ` (${formatBytes(primaryAsset.size)})` : '';
