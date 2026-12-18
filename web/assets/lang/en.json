@@ -335,6 +335,18 @@
     "modal.update.installing": "Installing & restarting...",
     "modal.update.error": "Could not complete the update. Please try again later.",
     "modal.update.laterBtn": "LATER",
-    "modal.update.installBtn": "UPDATE NOW"
+    "modal.update.installBtn": "UPDATE NOW",
+    "settings.about.title": "ABOUT",
+    "settings.about.desc": "Jukebox digital music selection system",
+    "settings.about.versionLabel": "Version",
+    "settings.about.branchLabel": "Branch",
+    "catalog.addToPlaylistTitle": "Add to playlist",
+    "modal.addToPlaylist.title": "ADD TO PLAYLIST",
+    "modal.addToPlaylist.subtitle": "Select a playlist to add this disc to",
+    "modal.addToPlaylist.empty": "No playlists available yet.",
+    "modal.addToPlaylist.createNewBtn": "Create new playlist",
+    "modal.addToPlaylist.alreadyAddedBadge": "ADDED",
+    "toast.discAddedToPlaylist": "\"{title}\" ({code}) added to \"{name}\".",
+    "toast.discAlreadyInPlaylist": "This disc is already in \"{name}\"."
   }
 }

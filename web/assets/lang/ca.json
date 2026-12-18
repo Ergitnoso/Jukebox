@@ -335,6 +335,18 @@
     "modal.update.installing": "Instal·lant i reiniciant...",
     "modal.update.error": "No s'ha pogut completar l'actualització. Torna-ho a provar més tard.",
     "modal.update.laterBtn": "MÉS TARD",
-    "modal.update.installBtn": "ACTUALITZAR ARA"
+    "modal.update.installBtn": "ACTUALITZAR ARA",
+    "settings.about.title": "QUANT A",
+    "settings.about.desc": "Sistema de selecció musical digital Jukebox",
+    "settings.about.versionLabel": "Versió",
+    "settings.about.branchLabel": "Branca",
+    "catalog.addToPlaylistTitle": "Afegeix a la llista",
+    "modal.addToPlaylist.title": "AFEGEIX A LA LLISTA",
+    "modal.addToPlaylist.subtitle": "Selecciona una llista per afegir-hi aquest disc",
+    "modal.addToPlaylist.empty": "Encara no hi ha llistes disponibles.",
+    "modal.addToPlaylist.createNewBtn": "Crea una llista nova",
+    "modal.addToPlaylist.alreadyAddedBadge": "AFEGIT",
+    "toast.discAddedToPlaylist": "\"{title}\" ({code}) afegit a \"{name}\".",
+    "toast.discAlreadyInPlaylist": "Aquest disc ja és a \"{name}\"."
   }
 }

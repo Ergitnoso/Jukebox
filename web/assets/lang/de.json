@@ -335,6 +335,18 @@
     "modal.update.installing": "Wird installiert & neu gestartet...",
     "modal.update.error": "Das Update konnte nicht abgeschlossen werden. Bitte versuche es später erneut.",
     "modal.update.laterBtn": "SPÄTER",
-    "modal.update.installBtn": "JETZT AKTUALISIEREN"
+    "modal.update.installBtn": "JETZT AKTUALISIEREN",
+    "settings.about.title": "ÜBER",
+    "settings.about.desc": "Digitales Musikauswahlsystem Jukebox",
+    "settings.about.versionLabel": "Version",
+    "settings.about.branchLabel": "Zweig",
+    "catalog.addToPlaylistTitle": "Zur Playlist hinzufügen",
+    "modal.addToPlaylist.title": "ZUR PLAYLIST HINZUFÜGEN",
+    "modal.addToPlaylist.subtitle": "Wähle eine Playlist aus, um diese Disc hinzuzufügen",
+    "modal.addToPlaylist.empty": "Noch keine Playlists verfügbar.",
+    "modal.addToPlaylist.createNewBtn": "Neue Playlist erstellen",
+    "modal.addToPlaylist.alreadyAddedBadge": "HINZUGEFÜGT",
+    "toast.discAddedToPlaylist": "\"{title}\" ({code}) zu \"{name}\" hinzugefügt.",
+    "toast.discAlreadyInPlaylist": "Diese Disc ist bereits in \"{name}\"."
   }
 }

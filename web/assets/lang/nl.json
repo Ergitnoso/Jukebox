@@ -335,6 +335,18 @@
     "modal.update.installing": "Installeren & opnieuw opstarten...",
     "modal.update.error": "Kan de update niet voltooien. Probeer het later opnieuw.",
     "modal.update.laterBtn": "LATER",
-    "modal.update.installBtn": "NU BIJWERKEN"
+    "modal.update.installBtn": "NU BIJWERKEN",
+    "settings.about.title": "OVER",
+    "settings.about.desc": "Digitaal muziekselectiesysteem Jukebox",
+    "settings.about.versionLabel": "Versie",
+    "settings.about.branchLabel": "Tak",
+    "catalog.addToPlaylistTitle": "Toevoegen aan afspeellijst",
+    "modal.addToPlaylist.title": "TOEVOEGEN AAN AFSPEELLIJST",
+    "modal.addToPlaylist.subtitle": "Selecteer een afspeellijst om deze schijf aan toe te voegen",
+    "modal.addToPlaylist.empty": "Nog geen afspeellijsten beschikbaar.",
+    "modal.addToPlaylist.createNewBtn": "Nieuwe afspeellijst maken",
+    "modal.addToPlaylist.alreadyAddedBadge": "TOEGEVOEGD",
+    "toast.discAddedToPlaylist": "\"{title}\" ({code}) toegevoegd aan \"{name}\".",
+    "toast.discAlreadyInPlaylist": "Deze schijf staat al in \"{name}\"."
   }
 }

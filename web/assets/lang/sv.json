@@ -335,6 +335,18 @@
     "modal.update.installing": "Installerar & startar om...",
     "modal.update.error": "Det gick inte att slutföra uppdateringen. Försök igen senare.",
     "modal.update.laterBtn": "SENARE",
-    "modal.update.installBtn": "UPPDATERA NU"
+    "modal.update.installBtn": "UPPDATERA NU",
+    "settings.about.title": "OM",
+    "settings.about.desc": "Digitalt musikvalssystem Jukebox",
+    "settings.about.versionLabel": "Version",
+    "settings.about.branchLabel": "Gren",
+    "catalog.addToPlaylistTitle": "Lägg till i spellista",
+    "modal.addToPlaylist.title": "LÄGG TILL I SPELLISTA",
+    "modal.addToPlaylist.subtitle": "Välj en spellista att lägga till den här skivan i",
+    "modal.addToPlaylist.empty": "Inga spellistor tillgängliga ännu.",
+    "modal.addToPlaylist.createNewBtn": "Skapa ny spellista",
+    "modal.addToPlaylist.alreadyAddedBadge": "TILLAGD",
+    "toast.discAddedToPlaylist": "\"{title}\" ({code}) tillagd i \"{name}\".",
+    "toast.discAlreadyInPlaylist": "Den här skivan finns redan i \"{name}\"."
   }
 }

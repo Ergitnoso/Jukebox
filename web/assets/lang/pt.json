@@ -335,6 +335,18 @@
     "modal.update.installing": "A instalar e reiniciar...",
     "modal.update.error": "Não foi possível concluir a atualização. Tenta novamente mais tarde.",
     "modal.update.laterBtn": "MAIS TARDE",
-    "modal.update.installBtn": "ATUALIZAR AGORA"
+    "modal.update.installBtn": "ATUALIZAR AGORA",
+    "settings.about.title": "SOBRE",
+    "settings.about.desc": "Sistema de seleção musical digital Jukebox",
+    "settings.about.versionLabel": "Versão",
+    "settings.about.branchLabel": "Ramo",
+    "catalog.addToPlaylistTitle": "Adicionar à playlist",
+    "modal.addToPlaylist.title": "ADICIONAR À PLAYLIST",
+    "modal.addToPlaylist.subtitle": "Selecione uma playlist para adicionar este disco",
+    "modal.addToPlaylist.empty": "Nenhuma playlist disponível ainda.",
+    "modal.addToPlaylist.createNewBtn": "Criar nova playlist",
+    "modal.addToPlaylist.alreadyAddedBadge": "ADICIONADO",
+    "toast.discAddedToPlaylist": "\"{title}\" ({code}) adicionado à \"{name}\".",
+    "toast.discAlreadyInPlaylist": "Este disco já está em \"{name}\"."
   }
 }
