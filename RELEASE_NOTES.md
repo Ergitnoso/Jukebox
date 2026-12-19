@@ -1,12 +1,8 @@
-## Jukebox 26.2-rc.1
-Jukebox 26.2-rc.1 is here, bringing an About section with live version and branch details in Settings and quick playlist assignment directly from disc cards—so queue up your favorite discs and organize your playlists faster than ever!
+## Jukebox 27.0-build.1
+Jukebox 27.0-build.1 is here—the very first build for our first release of 2027! This build kicks off the new release cycle with cover artwork for discs and playlists, bringing a fresh visual touch to your library so it looks as good as it sounds.
 
 ### Overview
-* About section in Settings with version and branch details
-* Quick add-to-playlist button on every catalog disc card
+* Cover images for discs and playlists
 
-### About section in Settings with version and branch details
-At the bottom of Settings, a new Aboutn section displays Jukebox's current version and branch.
-
-### Quick add-to-playlist button on every catalog disc card
-Each disc card in the catalog now includes a playlist button positioned directly to the left of the add-to-queue button. Clicking it lets you assign any disc to a playlist without leaving the catalog.
+### Cover images for discs and playlists
+When adding or editing a disc or playlist, you'll now find a button to add, edit, or remove a cover image. You can choose an image from your device or paste a link, with a preview before saving. Covers are completely optional. When a disc has a cover image, it replaces the default code and title label inside the spinning vinyl record. Cover artwork also appears next to your discs in the catalog and alongside your playlists for quicker visual browsing.

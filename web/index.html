@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script>
     window.APP_BRANCH = "labs"; // "stable" / "labs"
-    window.APP_VERSION = "26.2-rc.1";
+    window.APP_VERSION = "27.0-build.1";
   </script>
   <title>Jukebox</title>
   <!-- Tailwind CSS -->
@@ -1183,6 +1183,27 @@
           <input id="edit-disc-url-input" type="url" placeholder="https://example.com/song.wav" data-i18n-placeholder="common.urlPlaceholder" class="w-full px-3 py-2 rounded-xl bg-[#111322] border border-white/15 focus:border-neonPink focus:outline-none text-xs sm:text-sm text-white placeholder-slate-600" />
         </div>
 
+        <div class="bg-[#080910] border border-white/10 rounded-2xl p-3 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div id="edit-disc-cover-preview" class="w-11 h-11 rounded-xl bg-[#111322] border border-white/15 flex items-center justify-center text-slate-500 overflow-hidden shrink-0">
+              <i class="ph-bold ph-image text-lg"></i>
+            </div>
+            <div class="min-w-0">
+              <span class="block text-[11px] font-mono text-slate-300" data-i18n="cover.label">COVER IMAGE</span>
+              <span id="edit-disc-cover-status" class="block text-[11px] text-slate-400 truncate" data-i18n="cover.statusNone">No cover</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="btn-edit-disc-remove-cover" type="button" class="hidden p-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 hover:text-white transition" title="Remove cover" data-i18n-title="cover.removeBtn">
+              <i class="ph-bold ph-trash text-sm"></i>
+            </button>
+            <button id="btn-edit-disc-cover" type="button" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-neonAmber/20 border border-white/15 hover:border-neonAmber/50 text-slate-200 font-display text-[11px] font-bold tracking-wider flex items-center gap-1.5 transition">
+              <i class="ph-bold ph-image text-neonAmber text-sm"></i>
+              <span id="btn-edit-disc-cover-label" data-i18n="cover.addBtn">Add cover</span>
+            </button>
+          </div>
+        </div>
+
         <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-white/10">
           <button id="btn-cancel-edit-modal" type="button" class="py-2.5 px-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-slate-200 font-display text-xs font-bold tracking-wider transition" data-i18n="common.cancelUpper">
             CANCEL
@@ -1275,6 +1296,27 @@
           <input id="playlist-name-input" type="text" required placeholder="E.g. Late Night Mix" data-i18n-placeholder="modal.playlistEditor.namePlaceholder" class="w-full px-3.5 py-2.5 rounded-xl bg-[#080910] border border-white/15 focus:border-neonPink focus:outline-none text-sm text-white placeholder-slate-600" />
         </div>
 
+        <div class="shrink-0 bg-[#080910] border border-white/10 rounded-2xl p-3 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div id="playlist-cover-preview" class="w-11 h-11 rounded-xl bg-[#111322] border border-white/15 flex items-center justify-center text-slate-500 overflow-hidden shrink-0">
+              <i class="ph-bold ph-image text-lg"></i>
+            </div>
+            <div class="min-w-0">
+              <span class="block text-[11px] font-mono text-slate-300" data-i18n="cover.label">COVER IMAGE</span>
+              <span id="playlist-cover-status" class="block text-[11px] text-slate-400 truncate" data-i18n="cover.statusNone">No cover</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="btn-playlist-remove-cover" type="button" class="hidden p-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 hover:text-white transition" title="Remove cover" data-i18n-title="cover.removeBtn">
+              <i class="ph-bold ph-trash text-sm"></i>
+            </button>
+            <button id="btn-playlist-cover" type="button" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-neonPink/20 border border-white/15 hover:border-neonPink/50 text-slate-200 font-display text-[11px] font-bold tracking-wider flex items-center gap-1.5 transition">
+              <i class="ph-bold ph-image text-neonPink text-sm"></i>
+              <span id="btn-playlist-cover-label" data-i18n="cover.addBtn">Add cover</span>
+            </button>
+          </div>
+        </div>
+
         <div class="flex flex-col min-h-0 flex-1">
           <div class="flex items-center justify-between mb-1.5 shrink-0">
             <span class="text-xs font-mono text-slate-300" data-i18n="modal.playlistEditor.discsLabel">DISCS</span>
@@ -1313,6 +1355,80 @@
           </button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- MODAL AÑADIR / EDITAR IMAGEN DE COVER -->
+  <div id="cover-editor-modal" class="fixed inset-0 z-[62] hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
+    <div class="w-full max-w-md bg-[#111322] border-2 border-neonCyan/70 rounded-3xl p-5 sm:p-6 shadow-[0_0_45px_rgba(0,243,255,0.28)] relative select-text">
+      <div class="flex items-center justify-between pb-3.5 mb-4 border-b border-white/10">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-neonCyan/20 border border-neonCyan/50 flex items-center justify-center text-neonCyan shrink-0">
+            <i class="ph-fill ph-image text-xl"></i>
+          </div>
+          <div>
+            <h2 class="font-display text-base sm:text-lg font-black text-white tracking-wider" data-i18n="cover.modalTitle">COVER IMAGE</h2>
+            <p class="text-[11px] font-mono text-slate-400 mt-0.5" data-i18n="cover.modalSubtitle">Optional local image or URL</p>
+          </div>
+        </div>
+        <button id="btn-close-cover-modal" type="button" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 flex items-center justify-center transition shrink-0" title="Close" data-i18n-title="common.close">
+          <i class="ph-bold ph-x text-lg"></i>
+        </button>
+      </div>
+
+      <div class="flex flex-col gap-3.5">
+        <div class="flex items-center gap-3 bg-[#080910] border border-white/10 rounded-2xl p-3">
+          <div id="cover-modal-preview-box" class="w-20 h-20 rounded-xl bg-[#111322] border border-white/15 flex items-center justify-center text-slate-500 overflow-hidden shrink-0">
+            <i id="cover-modal-preview-placeholder" class="ph-bold ph-image text-3xl"></i>
+            <img id="cover-modal-preview-img" src="" alt="Cover preview" data-i18n-alt="cover.previewAlt" class="hidden w-full h-full object-cover" />
+          </div>
+          <div class="min-w-0 flex-1">
+            <p id="cover-modal-preview-label" class="text-xs font-bold text-slate-300 truncate" data-i18n="cover.noCover">No cover image selected</p>
+            <p id="cover-modal-preview-sub" class="text-[11px] font-mono text-slate-500 truncate mt-0.5" data-i18n="cover.optional">(optional)</p>
+            <button id="btn-cover-modal-clear" type="button" class="hidden mt-2 px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 hover:text-white font-mono text-[11px] inline-flex items-center gap-1 transition">
+              <i class="ph-bold ph-trash text-xs"></i>
+              <span data-i18n="cover.removeBtn">Remove cover</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-[#080910] border border-white/10">
+          <button type="button" id="cover-tab-local" class="py-2 px-3 rounded-xl font-display text-xs font-bold tracking-wider flex items-center justify-center gap-2 bg-neonCyan text-slate-950 shadow-[0_0_12px_rgba(0,243,255,0.4)] transition">
+            <i class="ph-bold ph-folder-open text-base"></i>
+            <span data-i18n="common.localFileUpper">LOCAL FILE</span>
+          </button>
+          <button type="button" id="cover-tab-url" class="py-2 px-3 rounded-xl font-display text-xs font-bold tracking-wider flex items-center justify-center gap-2 text-slate-400 hover:text-white transition">
+            <i class="ph-bold ph-link text-base"></i>
+            <span data-i18n="common.fromUrlUpper">FROM URL</span>
+          </button>
+        </div>
+
+        <div id="cover-panel-local" class="flex flex-col gap-2">
+          <label id="cover-drop-zone" class="cursor-pointer border-2 border-dashed border-neonCyan/40 hover:border-neonCyan bg-[#090b14] hover:bg-neonCyan/5 rounded-2xl p-5 flex flex-col items-center justify-center text-center transition">
+            <div class="w-10 h-10 rounded-2xl bg-neonCyan/15 text-neonCyan flex items-center justify-center mb-2">
+              <i class="ph-bold ph-upload-simple text-2xl"></i>
+            </div>
+            <span id="cover-drop-text" class="text-xs sm:text-sm font-bold text-white" data-i18n="cover.dropText">Click or drag an image here</span>
+            <span class="text-[11px] text-slate-400 mt-1" data-i18n="cover.supportedFormats">Supports PNG, JPG, WEBP, GIF, SVG</span>
+            <input id="cover-file-input" type="file" accept="image/*,.png,.jpg,.jpeg,.webp,.gif,.bmp,.avif,.svg" class="hidden" />
+          </label>
+        </div>
+
+        <div id="cover-panel-url" class="hidden flex-col gap-1.5 bg-[#080910] border border-white/10 rounded-2xl p-3.5">
+          <label for="cover-url-input" class="block text-[11px] font-mono text-slate-300" data-i18n="cover.urlLabel">IMAGE URL</label>
+          <input id="cover-url-input" type="url" placeholder="https://example.com/cover.png" data-i18n-placeholder="cover.urlPlaceholder" class="w-full px-3 py-2 rounded-xl bg-[#111322] border border-white/15 focus:border-neonPink focus:outline-none text-xs sm:text-sm text-white placeholder-slate-600" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-white/10">
+          <button id="btn-cancel-cover-modal" type="button" class="py-2.5 px-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-slate-200 font-display text-xs font-bold tracking-wider transition" data-i18n="common.cancelUpper">
+            CANCEL
+          </button>
+          <button id="btn-apply-cover-modal" type="button" class="py-2.5 px-4 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-display text-xs font-bold tracking-wider flex items-center justify-center gap-2 shadow-[0_0_15px_rgba(0,243,255,0.35)] transition">
+            <i class="ph-bold ph-check text-base"></i>
+            <span data-i18n="cover.applyBtn">APPLY COVER</span>
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1508,6 +1624,27 @@
         </button>
       </div>
 
+      <div class="uploader-cover-row mb-3 bg-[#080910] border border-white/10 rounded-2xl p-2.5 flex items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="uploader-cover-preview w-10 h-10 rounded-xl bg-[#111322] border border-white/15 flex items-center justify-center text-slate-500 overflow-hidden shrink-0">
+            <i class="ph-bold ph-image text-base"></i>
+          </div>
+          <div class="min-w-0">
+            <span class="block text-[10px] font-mono text-slate-300" data-i18n="cover.label">COVER IMAGE</span>
+            <span class="uploader-cover-status block text-[11px] text-slate-400 truncate" data-i18n="cover.statusNone">No cover</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" class="uploader-btn-remove-cover hidden p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 hover:text-white transition" title="Remove cover" data-i18n-title="cover.removeBtn">
+            <i class="ph-bold ph-trash text-xs"></i>
+          </button>
+          <button type="button" class="uploader-btn-cover px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-neonCyan/20 border border-white/15 hover:border-neonCyan/50 text-slate-200 font-display text-[10px] font-bold tracking-wider flex items-center gap-1.5 transition">
+            <i class="ph-bold ph-image text-neonCyan text-sm"></i>
+            <span class="uploader-btn-cover-label" data-i18n="cover.addBtn">Add cover</span>
+          </button>
+        </div>
+      </div>
+
       <div class="uploader-panel-local flex flex-col gap-3">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
@@ -1595,11 +1732,15 @@
           <div id="vinyl-disc" class="vinyl-disc vinyl-spinning vinyl-paused w-56 h-56 sm:w-64 sm:h-64 rounded-full flex items-center justify-center relative z-10">
             <div class="vinyl-reflection absolute inset-0 rounded-full pointer-events-none"></div>
             <div id="vinyl-label" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-tr from-neonPink via-amber-500 to-neonCyan p-1 flex items-center justify-center shadow-inner relative">
-              <div class="w-full h-full rounded-full bg-[#131520] flex flex-col items-center justify-center text-center px-2 border border-white/20">
+              <div id="vinyl-label-default" class="w-full h-full rounded-full bg-[#131520] flex flex-col items-center justify-center text-center px-2 border border-white/20">
                 <span id="vinyl-code-badge" class="font-display text-xs font-black text-neonCyan tracking-widest">---</span>
                 <span id="vinyl-label-title" class="text-[9px] font-bold text-white uppercase truncate w-full mt-0.5">JUKEBOX</span>
                 <span class="text-[7px] text-slate-400 font-mono">33⅓ RPM</span>
                 <div class="w-3 h-3 rounded-full bg-[#090a10] border border-slate-600 mt-1"></div>
+              </div>
+              <div id="vinyl-label-cover" class="hidden w-full h-full rounded-full overflow-hidden relative border border-white/20 bg-[#131520]">
+                <img id="vinyl-cover-img" src="" alt="" class="w-full h-full object-cover" />
+                <div class="w-3 h-3 rounded-full bg-[#090a10] border border-slate-600 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 shadow-inner pointer-events-none"></div>
               </div>
             </div>
           </div>
@@ -1937,6 +2078,13 @@
         const key = el.getAttribute('data-i18n-aria-label');
         if (key && Object.prototype.hasOwnProperty.call(i18nState.keys, key)) {
           el.setAttribute('aria-label', i18nState.keys[key]);
+        }
+      });
+
+      root.querySelectorAll('[data-i18n-alt]').forEach(el => {
+        const key = el.getAttribute('data-i18n-alt');
+        if (key && Object.prototype.hasOwnProperty.call(i18nState.keys, key)) {
+          el.alt = i18nState.keys[key];
         }
       });
     }
@@ -2393,6 +2541,26 @@
 
     const electronFS = typeof window !== 'undefined' && window.electronFS ? window.electronFS : null;
     const AUDIO_EXTENSIONS = /\.(mp3|wav|ogg|oga|flac|m4a|aac|wma|opus|webm)$/i;
+    const IMAGE_EXTENSIONS = /\.(png|jpe?g|webp|gif|bmp|avif|svg)$/i;
+    const IMAGE_FILE_DIALOG_EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'avif', 'svg'];
+
+    function isLikelyImageFile(file) {
+      if (!file) return false;
+      if (typeof file.type === 'string' && file.type.startsWith('image/')) return true;
+      return IMAGE_EXTENSIONS.test(String(file.name || ''));
+    }
+
+    async function openTauriImageFileDialog() {
+      const api = getTauriAPI();
+      if (!api?.dialog || typeof api.dialog.open !== 'function') return null;
+      const selected = await api.dialog.open({
+        multiple: false,
+        directory: false,
+        filters: [{ name: 'Images', extensions: IMAGE_FILE_DIALOG_EXTENSIONS }]
+      });
+      if (!selected) return null;
+      return Array.isArray(selected) ? (selected[0] || null) : selected;
+    }
 
     function getTauriAPI() {
       return (typeof window !== 'undefined' && window.__TAURI__) ? window.__TAURI__ : null;
@@ -2436,6 +2604,13 @@
       if (lower.endsWith('.m4a') || lower.endsWith('.aac')) return 'audio/mp4';
       if (lower.endsWith('.opus')) return 'audio/opus';
       if (lower.endsWith('.webm')) return 'audio/webm';
+      if (lower.endsWith('.png')) return 'image/png';
+      if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) return 'image/jpeg';
+      if (lower.endsWith('.webp')) return 'image/webp';
+      if (lower.endsWith('.gif')) return 'image/gif';
+      if (lower.endsWith('.bmp')) return 'image/bmp';
+      if (lower.endsWith('.avif')) return 'image/avif';
+      if (lower.endsWith('.svg')) return 'image/svg+xml';
       if (lower.endsWith('.jbt') || lower.endsWith('.jbx') || lower.endsWith('.json')) return 'application/json';
       return 'application/octet-stream';
     }
@@ -2821,11 +2996,17 @@
         source: isLocal ? (resolvedUrl || track.source || '') : resolvedUrl,
         duration: track.duration || 0,
         color: track.color || (isLocal ? '#00f3ff' : '#ff2a85'),
-        isFavorite: Boolean(track.isFavorite)
+        isFavorite: Boolean(track.isFavorite),
+        cover: track.cover || '',
+        coverType: track.coverType || '',
+        coverFilePath: track.coverFilePath || ''
       };
 
       if (!electronFS && !isTauriEnvironment() && isLocal && track.blob instanceof Blob) {
         record.blob = track.blob;
+      }
+      if (!electronFS && !isTauriEnvironment() && track.coverType === 'local' && track.coverBlob instanceof Blob) {
+        record.coverBlob = track.coverBlob;
       }
 
       return record;
@@ -2834,8 +3015,12 @@
     async function saveCustomDiscToDB(discRecordOrTrack) {
       const record = buildDiscStorageRecord(discRecordOrTrack);
       delete record.blob;
+      delete record.coverBlob;
       if (!electronFS && !isTauriEnvironment() && discRecordOrTrack && discRecordOrTrack.blob instanceof Blob) {
         record.blob = discRecordOrTrack.blob;
+      }
+      if (!electronFS && !isTauriEnvironment() && discRecordOrTrack && discRecordOrTrack.coverType === 'local' && discRecordOrTrack.coverBlob instanceof Blob) {
+        record.coverBlob = discRecordOrTrack.coverBlob;
       }
 
       const db = await openJukeboxDB();
@@ -3098,6 +3283,11 @@
       editingPlaylistId: null,
       playlistEditorSearch: '',
       playlistDraftSelectedIds: new Set(),
+      playlistDraftCover: null,
+      editingDiscCoverDraft: null,
+      coverModalCallback: null,
+      coverModalDraft: null,
+      coverModalMode: 'local',
       pendingDeletePlaylistId: null,
       pendingAddToPlaylistTrackIndex: -1,
       searchQuery: '',
@@ -3174,6 +3364,9 @@
       btnClearActivePlaylist: document.getElementById('btn-clear-active-playlist'),
       codeDisplay: document.getElementById('code-display'),
       vinylDisc: document.getElementById('vinyl-disc'),
+      vinylLabelDefault: document.getElementById('vinyl-label-default'),
+      vinylLabelCover: document.getElementById('vinyl-label-cover'),
+      vinylCoverImg: document.getElementById('vinyl-cover-img'),
       vinylCodeBadge: document.getElementById('vinyl-code-badge'),
       vinylLabelTitle: document.getElementById('vinyl-label-title'),
       tonearm: document.getElementById('tonearm'),
@@ -3290,6 +3483,33 @@
       editDiscFileInput: document.getElementById('edit-disc-file-input'),
       editDiscUrlInput: document.getElementById('edit-disc-url-input'),
       btnDeleteFromEdit: document.getElementById('btn-delete-from-edit'),
+      editDiscCoverPreview: document.getElementById('edit-disc-cover-preview'),
+      editDiscCoverStatus: document.getElementById('edit-disc-cover-status'),
+      btnEditDiscCover: document.getElementById('btn-edit-disc-cover'),
+      btnEditDiscCoverLabel: document.getElementById('btn-edit-disc-cover-label'),
+      btnEditDiscRemoveCover: document.getElementById('btn-edit-disc-remove-cover'),
+      playlistCoverPreview: document.getElementById('playlist-cover-preview'),
+      playlistCoverStatus: document.getElementById('playlist-cover-status'),
+      btnPlaylistCover: document.getElementById('btn-playlist-cover'),
+      btnPlaylistCoverLabel: document.getElementById('btn-playlist-cover-label'),
+      btnPlaylistRemoveCover: document.getElementById('btn-playlist-remove-cover'),
+      coverEditorModal: document.getElementById('cover-editor-modal'),
+      btnCloseCoverModal: document.getElementById('btn-close-cover-modal'),
+      btnCancelCoverModal: document.getElementById('btn-cancel-cover-modal'),
+      btnApplyCoverModal: document.getElementById('btn-apply-cover-modal'),
+      btnCoverModalClear: document.getElementById('btn-cover-modal-clear'),
+      coverModalPreviewImg: document.getElementById('cover-modal-preview-img'),
+      coverModalPreviewPlaceholder: document.getElementById('cover-modal-preview-placeholder'),
+      coverModalPreviewLabel: document.getElementById('cover-modal-preview-label'),
+      coverModalPreviewSub: document.getElementById('cover-modal-preview-sub'),
+      coverTabLocal: document.getElementById('cover-tab-local'),
+      coverTabUrl: document.getElementById('cover-tab-url'),
+      coverPanelLocal: document.getElementById('cover-panel-local'),
+      coverPanelUrl: document.getElementById('cover-panel-url'),
+      coverDropZone: document.getElementById('cover-drop-zone'),
+      coverDropText: document.getElementById('cover-drop-text'),
+      coverFileInput: document.getElementById('cover-file-input'),
+      coverUrlInput: document.getElementById('cover-url-input'),
       playlistsList: document.getElementById('playlists-list'),
       btnCreatePlaylist: document.getElementById('btn-create-playlist'),
       btnImportPlaylist: document.getElementById('btn-import-playlist'),
@@ -4111,11 +4331,11 @@
       dom.currentTitle.textContent = t('player.selectTrackTitle', 'Select a track');
       dom.currentArtist.textContent = t('player.selectTrackHint', 'Use the alphanumeric keypad or click on the catalog');
       dom.trackSourceBadge.textContent = t('player.noDiscBadge', 'NO DISC');
-      dom.vinylCodeBadge.textContent = '---';
-      dom.vinylLabelTitle.textContent = 'JUKEBOX';
+      updateVinylLabel(null);
 
       for (const track of state.tracks) {
         if (track.url && track.url.startsWith('blob:')) URL.revokeObjectURL(track.url);
+        if (track.cover && track.cover.startsWith('blob:')) URL.revokeObjectURL(track.cover);
       }
 
       state.tracks = [];
@@ -4281,6 +4501,395 @@
       window.location.reload();
     });
 
+    // =========================================================================
+    // SISTEMA DE PORTADAS (COVERS) PARA DISCOS Y PLAYLISTS
+    // =========================================================================
+    function createEmptyCoverData() {
+      return { url: '', type: '', filePath: '', blob: null, label: '' };
+    }
+
+    function extractCoverDataFromEntity(entity) {
+      if (!entity || !entity.cover) return createEmptyCoverData();
+      const type = entity.coverType || inferSourceTypeFromSource(entity.cover);
+      const filePath = entity.coverFilePath || (type === 'local' ? fileURLToSystemPath(entity.cover) : '');
+      const label = type === 'local'
+        ? (extractFileNameFromPathOrURL(filePath || entity.cover) || t('cover.currentLocal', 'Local image'))
+        : entity.cover;
+      return {
+        url: entity.cover,
+        type,
+        filePath,
+        blob: entity.coverBlob instanceof Blob ? entity.coverBlob : null,
+        label
+      };
+    }
+
+    function updateVinylLabel(track) {
+      if (!dom.vinylCodeBadge || !dom.vinylLabelTitle || !dom.vinylLabelDefault || !dom.vinylLabelCover || !dom.vinylCoverImg) return;
+      if (!track) {
+        dom.vinylCodeBadge.textContent = '---';
+        dom.vinylLabelTitle.textContent = 'JUKEBOX';
+        dom.vinylLabelDefault.classList.remove('hidden');
+        dom.vinylLabelCover.classList.add('hidden');
+        dom.vinylCoverImg.src = '';
+        return;
+      }
+
+      dom.vinylCodeBadge.textContent = track.code;
+      dom.vinylLabelTitle.textContent = track.title;
+
+      if (track.cover) {
+        dom.vinylCoverImg.onerror = () => {
+          dom.vinylLabelCover.classList.add('hidden');
+          dom.vinylLabelDefault.classList.remove('hidden');
+        };
+        dom.vinylCoverImg.src = track.cover;
+        dom.vinylLabelDefault.classList.add('hidden');
+        dom.vinylLabelCover.classList.remove('hidden');
+      } else {
+        dom.vinylCoverImg.src = '';
+        dom.vinylLabelCover.classList.add('hidden');
+        dom.vinylLabelDefault.classList.remove('hidden');
+      }
+    }
+
+    function updateCoverRowUI({ previewEl, statusEl, btnLabelEl, removeBtnEl, coverData }) {
+      const hasCover = Boolean(coverData && coverData.url);
+      if (previewEl) {
+        if (hasCover) {
+          previewEl.innerHTML = `<img src="${escapeHtml(coverData.url)}" alt="${escapeHtml(t('cover.previewAlt', 'Cover preview'))}" class="w-full h-full object-cover" />`;
+          const img = previewEl.querySelector('img');
+          if (img) {
+            img.onerror = () => {
+              previewEl.innerHTML = '<i class="ph-bold ph-image-broken text-lg text-rose-400"></i>';
+            };
+          }
+        } else {
+          previewEl.innerHTML = '<i class="ph-bold ph-image text-lg"></i>';
+        }
+      }
+      if (statusEl) {
+        if (hasCover) {
+          statusEl.textContent = coverData.label || (coverData.type === 'url' ? t('cover.currentUrl', 'Image URL') : t('cover.currentLocal', 'Local image'));
+          statusEl.classList.remove('text-slate-400');
+          statusEl.classList.add('text-neonCyan');
+        } else {
+          statusEl.textContent = t('cover.statusNone', 'No cover');
+          statusEl.classList.add('text-slate-400');
+          statusEl.classList.remove('text-neonCyan');
+        }
+      }
+      if (btnLabelEl) {
+        btnLabelEl.textContent = hasCover ? t('cover.editBtn', 'Edit cover') : t('cover.addBtn', 'Add cover');
+      }
+      if (removeBtnEl) {
+        removeBtnEl.classList.toggle('hidden', !hasCover);
+      }
+    }
+
+    async function resolveCoverForExport(entity) {
+      if (!entity || !entity.cover) return '';
+      const coverType = entity.coverType || inferSourceTypeFromSource(entity.cover);
+      if (coverType === 'local') {
+        if (entity.cover && /^file:\/\//i.test(entity.cover)) return entity.cover;
+        const sysPath = entity.coverFilePath || (entity.cover && !entity.cover.startsWith('blob:') ? fileURLToSystemPath(entity.cover) : '');
+        if (!sysPath) return '';
+        if (hasElectronMethod('toFileURL')) {
+          return (await electronFS.toFileURL(sysPath)) || fallbackPathToFileURL(sysPath);
+        }
+        return fallbackPathToFileURL(sysPath);
+      }
+      return String(entity.cover || '').trim();
+    }
+
+    async function resolveImportedCover(rawCover) {
+      if (typeof rawCover !== 'string') return createEmptyCoverData();
+      const trimmed = rawCover.trim();
+      if (!trimmed) return createEmptyCoverData();
+
+      const coverType = inferSourceTypeFromSource(trimmed);
+      if (coverType === 'local') {
+        const inputPath = fileURLToSystemPath(trimmed);
+        let locatedPath = '';
+        if (inputPath && await checkLocalFileExists(inputPath)) {
+          locatedPath = inputPath;
+        } else {
+          const fileName = extractFileNameFromPathOrURL(trimmed);
+          if (fileName && hasElectronMethod('findInUserFolders')) {
+            try {
+              const foundPath = await electronFS.findInUserFolders(fileName);
+              if (foundPath && await checkLocalFileExists(foundPath)) {
+                locatedPath = foundPath;
+              }
+            } catch {}
+          }
+        }
+        if (!locatedPath) return createEmptyCoverData();
+        const playableUrl = hasElectronMethod('toFileURL')
+          ? (await electronFS.toFileURL(locatedPath)) || fallbackPathToFileURL(locatedPath)
+          : (isTauriEnvironment()
+            ? (tauriConvertFileSrc(locatedPath) || fallbackPathToFileURL(locatedPath))
+            : fallbackPathToFileURL(locatedPath));
+        return {
+          url: playableUrl,
+          type: 'local',
+          filePath: locatedPath,
+          blob: null,
+          label: extractFileNameFromPathOrURL(locatedPath) || t('cover.currentLocal', 'Local image')
+        };
+      }
+
+      if (/^https?:\/\//i.test(trimmed)) {
+        return {
+          url: trimmed,
+          type: 'url',
+          filePath: '',
+          blob: null,
+          label: trimmed
+        };
+      }
+      return createEmptyCoverData();
+    }
+
+    async function restoreEntityCoverUrl(item) {
+      if (!item || !item.cover) return { cover: '', coverType: '', coverFilePath: '', coverBlob: null };
+      const coverType = item.coverType || inferSourceTypeFromSource(item.cover);
+      if (coverType === 'local') {
+        const candidatePath = item.coverFilePath || fileURLToSystemPath(item.cover || '');
+        if (!electronFS && !isTauriEnvironment() && item.coverBlob instanceof Blob && item.coverBlob.size > 0) {
+          return {
+            cover: URL.createObjectURL(item.coverBlob),
+            coverType: 'local',
+            coverFilePath: candidatePath,
+            coverBlob: item.coverBlob
+          };
+        }
+        if (candidatePath && await checkLocalFileExists(candidatePath)) {
+          let playableUrl = '';
+          if (hasElectronMethod('toFileURL')) {
+            playableUrl = (await electronFS.toFileURL(candidatePath)) || fallbackPathToFileURL(candidatePath);
+          } else if (isTauriEnvironment()) {
+            playableUrl = tauriConvertFileSrc(candidatePath) || item.cover || fallbackPathToFileURL(candidatePath);
+          } else {
+            playableUrl = item.cover || fallbackPathToFileURL(candidatePath);
+          }
+          return {
+            cover: playableUrl,
+            coverType: 'local',
+            coverFilePath: candidatePath,
+            coverBlob: null
+          };
+        }
+        return { cover: '', coverType: '', coverFilePath: '', coverBlob: null };
+      }
+      return {
+        cover: item.cover,
+        coverType: 'url',
+        coverFilePath: '',
+        coverBlob: null
+      };
+    }
+
+    function switchCoverModalTab(mode) {
+      state.coverModalMode = mode;
+      if (mode === 'local') {
+        dom.coverTabLocal.className = 'py-2 px-3 rounded-xl font-display text-xs font-bold tracking-wider flex items-center justify-center gap-2 bg-neonCyan text-slate-950 shadow-[0_0_12px_rgba(0,243,255,0.4)] transition';
+        dom.coverTabUrl.className = 'py-2 px-3 rounded-xl font-display text-xs font-bold tracking-wider flex items-center justify-center gap-2 text-slate-400 hover:text-white transition';
+        dom.coverPanelLocal.classList.remove('hidden');
+        dom.coverPanelLocal.classList.add('flex');
+        dom.coverPanelUrl.classList.add('hidden');
+        dom.coverPanelUrl.classList.remove('flex');
+      } else {
+        dom.coverTabUrl.className = 'py-2 px-3 rounded-xl font-display text-xs font-bold tracking-wider flex items-center justify-center gap-2 bg-neonPink text-white shadow-[0_0_12px_rgba(255,42,133,0.4)] transition';
+        dom.coverTabLocal.className = 'py-2 px-3 rounded-xl font-display text-xs font-bold tracking-wider flex items-center justify-center gap-2 text-slate-400 hover:text-white transition';
+        dom.coverPanelUrl.classList.remove('hidden');
+        dom.coverPanelUrl.classList.add('flex');
+        dom.coverPanelLocal.classList.add('hidden');
+        dom.coverPanelLocal.classList.remove('flex');
+        setTimeout(() => dom.coverUrlInput.focus(), 50);
+      }
+    }
+
+    function renderCoverModalPreview() {
+      const draft = state.coverModalDraft;
+      const hasCover = Boolean(draft && draft.url);
+      if (hasCover) {
+        dom.coverModalPreviewImg.onerror = () => {
+          dom.coverModalPreviewImg.classList.add('hidden');
+          dom.coverModalPreviewPlaceholder.classList.remove('hidden');
+          dom.coverModalPreviewSub.textContent = t('cover.loadError', 'Could not load the cover image.');
+        };
+        dom.coverModalPreviewImg.onload = () => {
+          dom.coverModalPreviewSub.textContent = draft.type === 'url'
+            ? t('cover.currentUrl', 'Image URL')
+            : t('cover.currentLocal', 'Local image');
+        };
+        dom.coverModalPreviewImg.src = draft.url;
+        dom.coverModalPreviewImg.classList.remove('hidden');
+        dom.coverModalPreviewPlaceholder.classList.add('hidden');
+        dom.coverModalPreviewLabel.textContent = draft.label || draft.url;
+        dom.coverModalPreviewSub.textContent = draft.type === 'url'
+          ? t('cover.currentUrl', 'Image URL')
+          : t('cover.currentLocal', 'Local image');
+        dom.btnCoverModalClear.classList.remove('hidden');
+        dom.coverDropText.textContent = draft.type === 'local'
+          ? t('cover.selectedFile', 'Selected: {name}', { name: draft.label || '' })
+          : t('cover.dropText', 'Click or drag an image here');
+      } else {
+        dom.coverModalPreviewImg.src = '';
+        dom.coverModalPreviewImg.classList.add('hidden');
+        dom.coverModalPreviewPlaceholder.classList.remove('hidden');
+        dom.coverModalPreviewLabel.textContent = t('cover.noCover', 'No cover image selected');
+        dom.coverModalPreviewSub.textContent = t('cover.optional', '(optional)');
+        dom.btnCoverModalClear.classList.add('hidden');
+        dom.coverDropText.textContent = t('cover.dropText', 'Click or drag an image here');
+      }
+    }
+
+    function openCoverEditorModal(initialCoverData, onApply) {
+      state.coverModalCallback = onApply;
+      state.coverModalDraft = initialCoverData && initialCoverData.url
+        ? { ...initialCoverData }
+        : createEmptyCoverData();
+      dom.coverFileInput.value = '';
+      dom.coverUrlInput.value = state.coverModalDraft.type === 'url' ? state.coverModalDraft.url : '';
+      switchCoverModalTab(state.coverModalDraft.type === 'url' ? 'url' : 'local');
+      renderCoverModalPreview();
+      dom.coverEditorModal.classList.remove('hidden');
+      dom.coverEditorModal.classList.add('flex');
+    }
+
+    function closeCoverEditorModal() {
+      dom.coverEditorModal.classList.add('hidden');
+      dom.coverEditorModal.classList.remove('flex');
+      dom.coverFileInput.value = '';
+      state.coverModalCallback = null;
+      state.coverModalDraft = null;
+    }
+
+    async function handleCoverLocalFile(file) {
+      if (!file) return;
+      if (!isLikelyImageFile(file)) {
+        showToast(t('cover.invalidImage', 'Select a valid image file.'), 'error');
+        return;
+      }
+      const resolved = await resolveLocalFileInfo(file);
+      state.coverModalDraft = {
+        url: resolved.url,
+        type: 'local',
+        filePath: resolved.filePath,
+        blob: (!electronFS && !isTauriEnvironment() && resolved.isFallbackBlob) ? file : null,
+        label: file.name || t('cover.currentLocal', 'Local image')
+      };
+      renderCoverModalPreview();
+    }
+
+    dom.coverTabLocal.addEventListener('click', () => switchCoverModalTab('local'));
+    dom.coverTabUrl.addEventListener('click', () => switchCoverModalTab('url'));
+    dom.btnCloseCoverModal.addEventListener('click', closeCoverEditorModal);
+    dom.btnCancelCoverModal.addEventListener('click', closeCoverEditorModal);
+    dom.coverEditorModal.addEventListener('click', (e) => {
+      if (e.target === dom.coverEditorModal) closeCoverEditorModal();
+    });
+
+    dom.btnCoverModalClear.addEventListener('click', () => {
+      state.coverModalDraft = createEmptyCoverData();
+      dom.coverFileInput.value = '';
+      dom.coverUrlInput.value = '';
+      renderCoverModalPreview();
+    });
+
+    dom.coverDropZone.addEventListener('click', async (e) => {
+      if (!isTauriEnvironment() || !hasTauriMethod('dialog', 'open')) return;
+      e.preventDefault();
+      try {
+        const selectedPath = await openTauriImageFileDialog();
+        if (!selectedPath) return;
+        const fileName = extractFileNameFromPathOrURL(selectedPath) || selectedPath;
+        if (!IMAGE_EXTENSIONS.test(fileName)) {
+          showToast(t('cover.invalidImage', 'Select a valid image file.'), 'error');
+          return;
+        }
+        const assetUrl = tauriConvertFileSrc(selectedPath) || fallbackPathToFileURL(selectedPath);
+        state.coverModalDraft = {
+          url: assetUrl,
+          type: 'local',
+          filePath: selectedPath,
+          blob: null,
+          label: fileName
+        };
+        renderCoverModalPreview();
+      } catch (err) {
+        console.error('Error abriendo selector de imagen en Tauri:', err);
+        showToast(t('cover.invalidImage', 'Select a valid image file.'), 'error');
+      }
+    });
+
+    dom.coverDropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dom.coverDropZone.classList.add('border-neonCyan', 'bg-neonCyan/10');
+    });
+    dom.coverDropZone.addEventListener('dragleave', () => {
+      dom.coverDropZone.classList.remove('border-neonCyan', 'bg-neonCyan/10');
+    });
+    dom.coverDropZone.addEventListener('drop', async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dom.coverDropZone.classList.remove('border-neonCyan', 'bg-neonCyan/10');
+      hideGlobalDropOverlay();
+      const file = e.dataTransfer?.files?.[0];
+      if (file) await handleCoverLocalFile(file);
+    });
+
+    dom.coverFileInput.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (file) await handleCoverLocalFile(file);
+    });
+
+    dom.coverUrlInput.addEventListener('input', (e) => {
+      const raw = e.target.value.trim();
+      if (raw && /^https?:\/\//i.test(raw)) {
+        state.coverModalDraft = {
+          url: raw,
+          type: 'url',
+          filePath: '',
+          blob: null,
+          label: raw
+        };
+        renderCoverModalPreview();
+      } else if (!raw) {
+        state.coverModalDraft = createEmptyCoverData();
+        renderCoverModalPreview();
+      }
+    });
+
+    dom.btnApplyCoverModal.addEventListener('click', () => {
+      if (state.coverModalMode === 'url') {
+        const raw = dom.coverUrlInput.value.trim();
+        if (raw && !/^https?:\/\//i.test(raw)) {
+          showToast(t('cover.invalidUrl', 'Enter a valid image URL.'), 'error');
+          dom.coverUrlInput.focus();
+          return;
+        }
+        if (raw) {
+          state.coverModalDraft = {
+            url: raw,
+            type: 'url',
+            filePath: '',
+            blob: null,
+            label: raw
+          };
+        } else {
+          state.coverModalDraft = createEmptyCoverData();
+        }
+      }
+      const result = state.coverModalDraft ? { ...state.coverModalDraft } : createEmptyCoverData();
+      const cb = state.coverModalCallback;
+      closeCoverEditorModal();
+      if (typeof cb === 'function') cb(result);
+    });
+
     function createAddDiscWidget(closeModalOnSuccess = false) {
       const fragment = dom.uploaderTemplate.content.cloneNode(true);
       const root = fragment.querySelector('.disc-uploader-widget');
@@ -4297,6 +4906,43 @@
       const urlInput = root.querySelector('.uploader-url-input');
       const urlTitle = root.querySelector('.uploader-url-title');
       const urlArtist = root.querySelector('.uploader-url-artist');
+      const coverPreview = root.querySelector('.uploader-cover-preview');
+      const coverStatus = root.querySelector('.uploader-cover-status');
+      const coverBtn = root.querySelector('.uploader-btn-cover');
+      const coverBtnLabel = root.querySelector('.uploader-btn-cover-label');
+      const coverRemoveBtn = root.querySelector('.uploader-btn-remove-cover');
+
+      let draftCover = createEmptyCoverData();
+      const syncUploaderCoverUI = () => {
+        updateCoverRowUI({
+          previewEl: coverPreview,
+          statusEl: coverStatus,
+          btnLabelEl: coverBtnLabel,
+          removeBtnEl: coverRemoveBtn,
+          coverData: draftCover
+        });
+      };
+      const consumeDraftCover = () => {
+        const snapshot = draftCover && draftCover.url ? { ...draftCover } : createEmptyCoverData();
+        draftCover = createEmptyCoverData();
+        syncUploaderCoverUI();
+        return snapshot;
+      };
+      if (coverBtn) {
+        coverBtn.addEventListener('click', () => {
+          openCoverEditorModal(draftCover, (nextCover) => {
+            draftCover = nextCover && nextCover.url ? { ...nextCover } : createEmptyCoverData();
+            syncUploaderCoverUI();
+          });
+        });
+      }
+      if (coverRemoveBtn) {
+        coverRemoveBtn.addEventListener('click', () => {
+          draftCover = createEmptyCoverData();
+          syncUploaderCoverUI();
+        });
+      }
+      syncUploaderCoverUI();
 
       function switchTab(mode) {
         if (mode === 'local') {
@@ -4320,7 +4966,8 @@
       function getLocalMetaAndReset() {
         const meta = {
           customTitle: localTitleInput ? localTitleInput.value.trim() : '',
-          customArtist: localArtistInput ? localArtistInput.value.trim() : ''
+          customArtist: localArtistInput ? localArtistInput.value.trim() : '',
+          coverData: consumeDraftCover()
         };
         if (localTitleInput) localTitleInput.value = '';
         if (localArtistInput) localArtistInput.value = '';
@@ -4384,16 +5031,20 @@
 
       panelUrl.addEventListener('submit', async (e) => {
         e.preventDefault();
+        const coverSnapshot = draftCover && draftCover.url ? { ...draftCover } : createEmptyCoverData();
         const success = await processUrlTrack(
           urlInput.value.trim(),
           urlTitle.value.trim(),
           urlArtist.value.trim(),
-          closeModalOnSuccess
+          closeModalOnSuccess,
+          coverSnapshot
         );
         if (success) {
           urlInput.value = '';
           urlTitle.value = '';
           urlArtist.value = '';
+          draftCover = createEmptyCoverData();
+          syncUploaderCoverUI();
         }
       });
 
@@ -4461,6 +5112,15 @@
         switchEditDiscSourceTab('local');
       }
 
+      state.editingDiscCoverDraft = extractCoverDataFromEntity(track);
+      updateCoverRowUI({
+        previewEl: dom.editDiscCoverPreview,
+        statusEl: dom.editDiscCoverStatus,
+        btnLabelEl: dom.btnEditDiscCoverLabel,
+        removeBtnEl: dom.btnEditDiscRemoveCover,
+        coverData: state.editingDiscCoverDraft
+      });
+
       dom.editDiscModal.classList.remove('hidden');
       dom.editDiscModal.classList.add('flex');
       setTimeout(() => dom.editDiscTitleInput.focus(), 50);
@@ -4473,6 +5133,30 @@
       state.editingDiscIndex = -1;
       state.editingDiscNewFilePath = '';
     }
+
+    dom.btnEditDiscCover.addEventListener('click', () => {
+      openCoverEditorModal(state.editingDiscCoverDraft, (nextCover) => {
+        state.editingDiscCoverDraft = nextCover && nextCover.url ? { ...nextCover } : createEmptyCoverData();
+        updateCoverRowUI({
+          previewEl: dom.editDiscCoverPreview,
+          statusEl: dom.editDiscCoverStatus,
+          btnLabelEl: dom.btnEditDiscCoverLabel,
+          removeBtnEl: dom.btnEditDiscRemoveCover,
+          coverData: state.editingDiscCoverDraft
+        });
+      });
+    });
+
+    dom.btnEditDiscRemoveCover.addEventListener('click', () => {
+      state.editingDiscCoverDraft = createEmptyCoverData();
+      updateCoverRowUI({
+        previewEl: dom.editDiscCoverPreview,
+        statusEl: dom.editDiscCoverStatus,
+        btnLabelEl: dom.btnEditDiscCoverLabel,
+        removeBtnEl: dom.btnEditDiscRemoveCover,
+        coverData: state.editingDiscCoverDraft
+      });
+    });
 
     dom.editTabLocal.addEventListener('click', () => switchEditDiscSourceTab('local'));
     dom.editTabUrl.addEventListener('click', () => switchEditDiscSourceTab('url'));
@@ -4607,12 +5291,32 @@
       track.title = newTitle;
       track.artist = dom.editDiscArtistInput.value.trim() || 'Unknown artist';
 
+      const draftCover = state.editingDiscCoverDraft || createEmptyCoverData();
+      if (track.cover && track.cover.startsWith('blob:') && track.cover !== draftCover.url) {
+        URL.revokeObjectURL(track.cover);
+      }
+      if (draftCover.url) {
+        track.cover = draftCover.url;
+        track.coverType = draftCover.type || inferSourceTypeFromSource(draftCover.url);
+        track.coverFilePath = draftCover.filePath || '';
+        if (!electronFS && !isTauriEnvironment() && draftCover.type === 'local' && draftCover.blob instanceof Blob) {
+          track.coverBlob = draftCover.blob;
+        } else {
+          delete track.coverBlob;
+        }
+      } else {
+        track.cover = '';
+        track.coverType = '';
+        track.coverFilePath = '';
+        delete track.coverBlob;
+      }
+
       if (track.id) await saveCustomDiscToDB(track);
 
       if (state.currentTrackIndex === idx) {
         dom.currentTitle.textContent = `${track.code} — ${track.title}`;
         dom.currentArtist.textContent = `${getTrackArtistLabel(track)} • ${getTrackGenreLabel(track)}`;
-        dom.vinylLabelTitle.textContent = track.title;
+        updateVinylLabel(track);
         dom.trackSourceBadge.textContent = track.sourceType === 'url' ? t('player.sourceWeb', 'WEB AUDIO') : t('player.sourceLocal', 'LOCAL FILE');
         dom.turntableGlow.style.backgroundColor = `${track.color}33`;
 
@@ -4913,8 +5617,15 @@
           source: resolved.url || resolved.filePath,
           isMissing: false,
           color: '#00f3ff',
-          isFavorite: false
+          isFavorite: false,
+          cover: (meta.coverData && meta.coverData.url) ? meta.coverData.url : '',
+          coverType: (meta.coverData && meta.coverData.url) ? (meta.coverData.type || '') : '',
+          coverFilePath: (meta.coverData && meta.coverData.url) ? (meta.coverData.filePath || '') : ''
         };
+
+        if (!electronFS && !isTauriEnvironment() && meta.coverData && meta.coverData.type === 'local' && meta.coverData.blob instanceof Blob) {
+          newTrack.coverBlob = meta.coverData.blob;
+        }
 
         if (!electronFS && !isTauriEnvironment() && resolved.isFallbackBlob) {
           newTrack.blob = file;
@@ -5028,7 +5739,10 @@
           source: url || filePath,
           isMissing: false,
           color: '#00f3ff',
-          isFavorite: false
+          isFavorite: false,
+          cover: (meta.coverData && meta.coverData.url) ? meta.coverData.url : '',
+          coverType: (meta.coverData && meta.coverData.url) ? (meta.coverData.type || '') : '',
+          coverFilePath: (meta.coverData && meta.coverData.url) ? (meta.coverData.filePath || '') : ''
         };
 
         if (blob instanceof Blob) {
@@ -5056,7 +5770,7 @@
       }
     }
 
-    async function processUrlTrack(rawUrl, customTitle, customArtist, shouldCloseModal = false) {
+    async function processUrlTrack(rawUrl, customTitle, customArtist, shouldCloseModal = false, coverData = null) {
       if (!rawUrl) return false;
 
       const assignedCode = getNextAvailableCode();
@@ -5091,8 +5805,15 @@
         sourceType: 'url',
         source: rawUrl,
         color: '#ff2a85',
-        isFavorite: false
+        isFavorite: false,
+        cover: (coverData && coverData.url) ? coverData.url : '',
+        coverType: (coverData && coverData.url) ? (coverData.type || '') : '',
+        coverFilePath: (coverData && coverData.url) ? (coverData.filePath || '') : ''
       };
+
+      if (!electronFS && !isTauriEnvironment() && coverData && coverData.type === 'local' && coverData.blob instanceof Blob) {
+        newDisc.coverBlob = coverData.blob;
+      }
 
       await saveCustomDiscToDB(newDisc);
       state.tracks.push(newDisc);
@@ -5144,6 +5865,7 @@
 
             const isMissing = !playableUrl;
 
+            const restoredCover = await restoreEntityCoverUrl(item);
             state.tracks.push({
               id: item.id,
               code: codeToUse,
@@ -5158,10 +5880,15 @@
               sourceType: 'local',
               source: playableUrl || candidateUrl || item.source || '',
               color: item.color || '#00f3ff',
-              isFavorite: Boolean(item.isFavorite)
+              isFavorite: Boolean(item.isFavorite),
+              cover: restoredCover.cover,
+              coverType: restoredCover.coverType,
+              coverFilePath: restoredCover.coverFilePath,
+              coverBlob: restoredCover.coverBlob || undefined
             });
           } else {
             const webUrl = item.url || item.source || '';
+            const restoredCover = await restoreEntityCoverUrl(item);
             state.tracks.push({
               id: item.id,
               code: codeToUse,
@@ -5175,7 +5902,11 @@
               sourceType: 'url',
               source: webUrl,
               color: item.color || '#ff2a85',
-              isFavorite: Boolean(item.isFavorite)
+              isFavorite: Boolean(item.isFavorite),
+              cover: restoredCover.cover,
+              coverType: restoredCover.coverType,
+              coverFilePath: restoredCover.coverFilePath,
+              coverBlob: restoredCover.coverBlob || undefined
             });
           }
         }
@@ -5197,8 +5928,7 @@
         dom.currentTitle.textContent = t('player.selectTrackTitle', 'Select a track');
         dom.currentArtist.textContent = t('player.selectTrackHint', 'Use the alphanumeric keypad or click on the catalog');
         dom.trackSourceBadge.textContent = t('player.noDiscBadge', 'NO DISC');
-        dom.vinylCodeBadge.textContent = '---';
-        dom.vinylLabelTitle.textContent = 'JUKEBOX';
+        updateVinylLabel(null);
       } else if (state.currentTrackIndex > index) {
         state.currentTrackIndex--;
       }
@@ -5217,6 +5947,7 @@
       }
 
       if (track.url && track.url.startsWith('blob:')) URL.revokeObjectURL(track.url);
+      if (track.cover && track.cover.startsWith('blob:')) URL.revokeObjectURL(track.cover);
       if (track.id) await deleteCustomDiscFromDB(track.id);
 
       state.tracks.splice(index, 1);
@@ -5296,7 +6027,19 @@
     async function restoreSavedPlaylists() {
       try {
         const saved = await getAllPlaylistsFromDB();
-        state.playlists = Array.isArray(saved) ? saved : [];
+        const rawList = Array.isArray(saved) ? saved : [];
+        const restored = [];
+        for (const pl of rawList) {
+          const restoredCover = await restoreEntityCoverUrl(pl);
+          restored.push({
+            ...pl,
+            cover: restoredCover.cover,
+            coverType: restoredCover.coverType,
+            coverFilePath: restoredCover.coverFilePath,
+            coverBlob: restoredCover.coverBlob || undefined
+          });
+        }
+        state.playlists = restored;
         renderPlaylists();
       } catch (err) {
         console.error('Error al restaurar playlists:', err);
@@ -5313,6 +6056,14 @@
       dom.playlistCatalogSearch.value = '';
       dom.btnClearPlaylistSearch.classList.add('hidden');
       state.playlistDraftSelectedIds = new Set(existing?.trackIds || []);
+      state.playlistDraftCover = existing ? extractCoverDataFromEntity(existing) : createEmptyCoverData();
+      updateCoverRowUI({
+        previewEl: dom.playlistCoverPreview,
+        statusEl: dom.playlistCoverStatus,
+        btnLabelEl: dom.btnPlaylistCoverLabel,
+        removeBtnEl: dom.btnPlaylistRemoveCover,
+        coverData: state.playlistDraftCover
+      });
 
       renderPlaylistChecklist();
       dom.playlistEditorModal.classList.remove('hidden');
@@ -5393,6 +6144,30 @@
       state.playlistDraftSelectedIds.clear();
     }
 
+    dom.btnPlaylistCover.addEventListener('click', () => {
+      openCoverEditorModal(state.playlistDraftCover, (nextCover) => {
+        state.playlistDraftCover = nextCover && nextCover.url ? { ...nextCover } : createEmptyCoverData();
+        updateCoverRowUI({
+          previewEl: dom.playlistCoverPreview,
+          statusEl: dom.playlistCoverStatus,
+          btnLabelEl: dom.btnPlaylistCoverLabel,
+          removeBtnEl: dom.btnPlaylistRemoveCover,
+          coverData: state.playlistDraftCover
+        });
+      });
+    });
+
+    dom.btnPlaylistRemoveCover.addEventListener('click', () => {
+      state.playlistDraftCover = createEmptyCoverData();
+      updateCoverRowUI({
+        previewEl: dom.playlistCoverPreview,
+        statusEl: dom.playlistCoverStatus,
+        btnLabelEl: dom.btnPlaylistCoverLabel,
+        removeBtnEl: dom.btnPlaylistRemoveCover,
+        coverData: state.playlistDraftCover
+      });
+    });
+
     dom.btnCreatePlaylist.addEventListener('click', () => openPlaylistEditor(null));
     dom.btnClosePlaylistEditor.addEventListener('click', closePlaylistEditor);
     dom.btnCancelPlaylistEditor.addEventListener('click', closePlaylistEditor);
@@ -5407,11 +6182,31 @@
 
       const selectedIds = Array.from(state.playlistDraftSelectedIds);
 
+      const draftPlCover = state.playlistDraftCover || createEmptyCoverData();
+
       if (state.editingPlaylistId) {
         const pl = state.playlists.find(p => p.id === state.editingPlaylistId);
         if (pl) {
+          if (pl.cover && pl.cover.startsWith('blob:') && pl.cover !== draftPlCover.url) {
+            URL.revokeObjectURL(pl.cover);
+          }
           pl.name = name;
           pl.trackIds = selectedIds;
+          if (draftPlCover.url) {
+            pl.cover = draftPlCover.url;
+            pl.coverType = draftPlCover.type || inferSourceTypeFromSource(draftPlCover.url);
+            pl.coverFilePath = draftPlCover.filePath || '';
+            if (!electronFS && !isTauriEnvironment() && draftPlCover.type === 'local' && draftPlCover.blob instanceof Blob) {
+              pl.coverBlob = draftPlCover.blob;
+            } else {
+              delete pl.coverBlob;
+            }
+          } else {
+            pl.cover = '';
+            pl.coverType = '';
+            pl.coverFilePath = '';
+            delete pl.coverBlob;
+          }
           await savePlaylistToDB(pl);
           showToast(t('toast.playlistUpdated', 'Playlist "{name}" updated.', { name }));
         }
@@ -5419,8 +6214,14 @@
         const newPl = {
           id: `pl_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
           name,
-          trackIds: selectedIds
+          trackIds: selectedIds,
+          cover: draftPlCover.url ? draftPlCover.url : '',
+          coverType: draftPlCover.url ? (draftPlCover.type || inferSourceTypeFromSource(draftPlCover.url)) : '',
+          coverFilePath: draftPlCover.url ? (draftPlCover.filePath || '') : ''
         };
+        if (!electronFS && !isTauriEnvironment() && draftPlCover.type === 'local' && draftPlCover.blob instanceof Blob) {
+          newPl.coverBlob = draftPlCover.blob;
+        }
         state.playlists.push(newPl);
         await savePlaylistToDB(newPl);
         showToast(t('toast.playlistCreated', 'Playlist "{name}" created.', { name }));
@@ -5518,17 +6319,26 @@
           sourceValue = t.url || t.source || '';
         }
 
-        tracksPayload.push({
+        const trackEntry = {
           title: t.title,
-          artist: t.artist,
-          source: sourceValue
-        });
+          artist: t.artist
+        };
+        const exportedTrackCover = await resolveCoverForExport(t);
+        if (exportedTrackCover) {
+          trackEntry.cover = exportedTrackCover;
+        }
+        trackEntry.source = sourceValue;
+        tracksPayload.push(trackEntry);
       }
 
       const jbxData = {
-        name: pl.name,
-        tracks: tracksPayload
+        name: pl.name
       };
+      const exportedPlaylistCover = await resolveCoverForExport(pl);
+      if (exportedPlaylistCover) {
+        jbxData.cover = exportedPlaylistCover;
+      }
+      jbxData.tracks = tracksPayload;
 
       const safeFileName = (pl.name || 'playlist')
         .toLowerCase()
@@ -5577,6 +6387,10 @@
           ? parsed.name.trim()
           : file.name.replace(/\.jbx$/i, '') || t('playlists.importedDefaultName', 'Imported Playlist');
 
+        const importedPlaylistCover = typeof parsed.cover === 'string' && parsed.cover.trim()
+          ? await resolveImportedCover(parsed.cover)
+          : createEmptyCoverData();
+
         const missingItems = [];
         const resolvedTrackIds = [];
 
@@ -5586,6 +6400,9 @@
           const sourceType = inferSourceTypeFromSource(source);
           const title = String(item.title || '').trim() || t('common.untitled', 'Untitled');
           const artist = String(item.artist || '').trim() || 'Unknown artist';
+          const importedTrackCover = typeof item.cover === 'string' && item.cover.trim()
+            ? await resolveImportedCover(item.cover)
+            : createEmptyCoverData();
 
           if (!source) {
             missingItems.push({ title, artist, sourceType, source: t('common.noSource', '(no source)') });
@@ -5611,6 +6428,12 @@
             });
 
             if (existingLocal) {
+              if (!existingLocal.cover && importedTrackCover.url) {
+                existingLocal.cover = importedTrackCover.url;
+                existingLocal.coverType = importedTrackCover.type;
+                existingLocal.coverFilePath = importedTrackCover.filePath;
+                await saveCustomDiscToDB(existingLocal);
+              }
               resolvedTrackIds.push(existingLocal.id);
               continue;
             }
@@ -5660,7 +6483,10 @@
                 sourceType: 'local',
                 source: playableUrl,
                 isMissing: false,
-                color: '#00f3ff'
+                color: '#00f3ff',
+                cover: importedTrackCover.url || '',
+                coverType: importedTrackCover.url ? importedTrackCover.type : '',
+                coverFilePath: importedTrackCover.url ? importedTrackCover.filePath : ''
               };
 
               await saveCustomDiscToDB(newLocalDisc);
@@ -5675,6 +6501,12 @@
             );
 
             if (existingUrl) {
+              if (!existingUrl.cover && importedTrackCover.url) {
+                existingUrl.cover = importedTrackCover.url;
+                existingUrl.coverType = importedTrackCover.type;
+                existingUrl.coverFilePath = importedTrackCover.filePath;
+                await saveCustomDiscToDB(existingUrl);
+              }
               resolvedTrackIds.push(existingUrl.id);
               continue;
             }
@@ -5697,7 +6529,10 @@
               url: source,
               sourceType: 'url',
               source,
-              color: '#ff2a85'
+              color: '#ff2a85',
+              cover: importedTrackCover.url || '',
+              coverType: importedTrackCover.url ? importedTrackCover.type : '',
+              coverFilePath: importedTrackCover.url ? importedTrackCover.filePath : ''
             };
 
             await saveCustomDiscToDB(newDisc);
@@ -5711,7 +6546,10 @@
         const newPlaylist = {
           id: `pl_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
           name: playlistName,
-          trackIds: resolvedTrackIds
+          trackIds: resolvedTrackIds,
+          cover: importedPlaylistCover.url || '',
+          coverType: importedPlaylistCover.url ? importedPlaylistCover.type : '',
+          coverFilePath: importedPlaylistCover.url ? importedPlaylistCover.filePath : ''
         };
         state.playlists.push(newPlaylist);
         await savePlaylistToDB(newPlaylist);
@@ -5797,6 +6635,7 @@
       if (!plId) return;
 
       const pl = state.playlists.find(p => p.id === plId);
+      if (pl && pl.cover && pl.cover.startsWith('blob:')) URL.revokeObjectURL(pl.cover);
       state.playlists = state.playlists.filter(p => p.id !== plId);
       if (state.activePlaylistId === plId) {
         state.activePlaylistId = null;
@@ -5956,9 +6795,13 @@
           : t('playlists.discCountPlural', '{count} discs', { count });
         const filterSuffix = isActiveFilter ? ` • ${t('playlists.filteringCatalog', 'Filtering catalog')}` : '';
 
+        const playlistThumbHtml = pl.cover
+          ? `<img src="${escapeHtml(pl.cover)}" alt="" class="playlist-cover-thumb w-9 h-9 rounded-lg object-cover border border-white/15 shrink-0" />`
+          : `<i class="ph-fill ph-playlist ${isPlayingNow ? 'text-emerald-400' : (isActiveFilter ? 'text-neonPink' : 'text-neonCyan')} text-lg shrink-0"></i>`;
+
         item.innerHTML = `
           <button type="button" class="btn-filter-playlist flex-1 min-w-0 text-left flex items-center gap-2.5">
-            <i class="ph-fill ph-playlist ${isPlayingNow ? 'text-emerald-400' : (isActiveFilter ? 'text-neonPink' : 'text-neonCyan')} text-lg shrink-0"></i>
+            ${playlistThumbHtml}
             <div class="min-w-0">
               <div class="flex items-center gap-2 flex-wrap">
                 <p class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(pl.name)}</p>
@@ -5983,6 +6826,15 @@
             </button>
           </div>
         `;
+
+        const plThumbImg = item.querySelector('.playlist-cover-thumb');
+        if (plThumbImg) {
+          plThumbImg.onerror = () => {
+            const fallbackIcon = document.createElement('i');
+            fallbackIcon.className = `ph-fill ph-playlist ${isPlayingNow ? 'text-emerald-400' : (isActiveFilter ? 'text-neonPink' : 'text-neonCyan')} text-lg shrink-0`;
+            plThumbImg.replaceWith(fallbackIcon);
+          };
+        }
 
         item.querySelector('.btn-filter-playlist').addEventListener('click', () => toggleFilterByPlaylist(pl.id));
         item.querySelector('.btn-play-playlist').addEventListener('click', () => playPlaylistNow(pl.id));
@@ -6161,9 +7013,14 @@
           ? `<span class="text-slate-500 hover:text-slate-900 cursor-grab active:cursor-grabbing shrink-0" title="${escapeHtml(t('catalog.dragReorderTitle', 'Drag to reorder and update codes'))}"><i class="ph-bold ph-dots-six-vertical text-sm"></i></span>`
           : '';
 
+        const discThumbHtml = track.cover
+          ? `<img src="${escapeHtml(track.cover)}" alt="" class="catalog-cover-thumb w-8 h-8 rounded-lg object-cover border border-black/15 shrink-0" />`
+          : '';
+
         card.innerHTML = `
           <div class="flex items-center gap-2 min-w-0">
             ${dragHandle}
+            ${discThumbHtml}
             <span class="font-display font-black text-sm px-2 py-1 rounded-lg bg-[#161826] text-amber-400 shrink-0 tracking-wider">
               ${escapeHtml(track.code)}
             </span>
@@ -6237,6 +7094,13 @@
           exitPlaylistPlaybackMode();
           selectAndPlayTrack(realIndex, false, false);
         });
+
+        const discThumbImg = card.querySelector('.catalog-cover-thumb');
+        if (discThumbImg) {
+          discThumbImg.onerror = () => {
+            discThumbImg.remove();
+          };
+        }
 
         const favBtn = card.querySelector('.btn-favorite-disc');
         if (favBtn) {
@@ -6641,8 +7505,7 @@
 
       dom.currentTitle.textContent = `${track.code} — ${track.title}`;
       dom.currentArtist.textContent = `${getTrackArtistLabel(track)} • ${getTrackGenreLabel(track)}`;
-      dom.vinylCodeBadge.textContent = track.code;
-      dom.vinylLabelTitle.textContent = track.title;
+      updateVinylLabel(track);
       dom.trackSourceBadge.textContent = track.sourceType === 'url' ? t('player.sourceWeb', 'WEB AUDIO') : t('player.sourceLocal', 'LOCAL FILE');
       dom.turntableGlow.style.backgroundColor = `${track.color}33`;
 
@@ -6975,6 +7838,10 @@
         }
         if (!dom.settingsModal.classList.contains('hidden')) {
           closeSettingsModal();
+          return;
+        }
+        if (!dom.coverEditorModal.classList.contains('hidden')) {
+          closeCoverEditorModal();
           return;
         }
         if (!dom.missingImportModal.classList.contains('hidden')) {

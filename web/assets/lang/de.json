@@ -347,6 +347,27 @@
     "modal.addToPlaylist.createNewBtn": "Neue Playlist erstellen",
     "modal.addToPlaylist.alreadyAddedBadge": "HINZUGEFÜGT",
     "toast.discAddedToPlaylist": "\"{title}\" ({code}) zu \"{name}\" hinzugefügt.",
-    "toast.discAlreadyInPlaylist": "Diese Disc ist bereits in \"{name}\"."
+    "toast.discAlreadyInPlaylist": "Diese Disc ist bereits in \"{name}\".",
+    "cover.label": "COVER-BILD",
+    "cover.optional": "(optional)",
+    "cover.addBtn": "Cover hinzufügen",
+    "cover.editBtn": "Cover bearbeiten",
+    "cover.removeBtn": "Cover entfernen",
+    "cover.modalTitle": "COVER-BILD",
+    "cover.modalSubtitle": "Optionales lokales Bild oder URL",
+    "cover.previewAlt": "Cover-Vorschau",
+    "cover.noCover": "Kein Cover-Bild ausgewählt",
+    "cover.dropText": "Klicken oder Bild hierher ziehen",
+    "cover.supportedFormats": "Unterstützt PNG, JPG, WEBP, GIF, SVG",
+    "cover.selectedFile": "Ausgewählt: {name}",
+    "cover.urlLabel": "BILD-URL",
+    "cover.urlPlaceholder": "https://beispiel.com/cover.png",
+    "cover.applyBtn": "COVER ÜBERNEHMEN",
+    "cover.currentLocal": "Lokales Bild",
+    "cover.currentUrl": "Bild-URL",
+    "cover.invalidImage": "Wähle eine gültige Bilddatei aus.",
+    "cover.invalidUrl": "Gib eine gültige Bild-URL ein.",
+    "cover.loadError": "Das Cover-Bild konnte nicht geladen werden.",
+    "cover.statusNone": "Kein Cover"
   }
 }

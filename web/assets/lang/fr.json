@@ -347,6 +347,27 @@
     "modal.addToPlaylist.createNewBtn": "Créer une nouvelle playlist",
     "modal.addToPlaylist.alreadyAddedBadge": "AJOUTÉ",
     "toast.discAddedToPlaylist": "\"{title}\" ({code}) ajouté à \"{name}\".",
-    "toast.discAlreadyInPlaylist": "Ce disque est déjà dans \"{name}\"."
+    "toast.discAlreadyInPlaylist": "Ce disque est déjà dans \"{name}\".",
+    "cover.label": "IMAGE DE POCHETTE",
+    "cover.optional": "(facultatif)",
+    "cover.addBtn": "Ajouter pochette",
+    "cover.editBtn": "Modifier pochette",
+    "cover.removeBtn": "Retirer pochette",
+    "cover.modalTitle": "IMAGE DE POCHETTE",
+    "cover.modalSubtitle": "Image locale ou URL facultative",
+    "cover.previewAlt": "Aperçu de la pochette",
+    "cover.noCover": "Aucune image de pochette sélectionnée",
+    "cover.dropText": "Cliquez ou déposez une image ici",
+    "cover.supportedFormats": "Compatible PNG, JPG, WEBP, GIF, SVG",
+    "cover.selectedFile": "Sélectionnée : {name}",
+    "cover.urlLabel": "URL DE L'IMAGE",
+    "cover.urlPlaceholder": "https://exemple.com/pochette.png",
+    "cover.applyBtn": "APPLIQUER LA POCHETTE",
+    "cover.currentLocal": "Image locale",
+    "cover.currentUrl": "URL de l'image",
+    "cover.invalidImage": "Sélectionnez un fichier image valide.",
+    "cover.invalidUrl": "Saisissez une URL d'image valide.",
+    "cover.loadError": "Impossible de charger l'image de pochette.",
+    "cover.statusNone": "Sans pochette"
   }
 }

@@ -347,6 +347,27 @@
     "modal.addToPlaylist.createNewBtn": "Crea una llista nova",
     "modal.addToPlaylist.alreadyAddedBadge": "AFEGIT",
     "toast.discAddedToPlaylist": "\"{title}\" ({code}) afegit a \"{name}\".",
-    "toast.discAlreadyInPlaylist": "Aquest disc ja és a \"{name}\"."
+    "toast.discAlreadyInPlaylist": "Aquest disc ja és a \"{name}\".",
+    "cover.label": "IMATGE DE PORTADA",
+    "cover.optional": "(opcional)",
+    "cover.addBtn": "Afegir portada",
+    "cover.editBtn": "Editar portada",
+    "cover.removeBtn": "Treure portada",
+    "cover.modalTitle": "IMATGE DE PORTADA",
+    "cover.modalSubtitle": "Imatge local o URL opcional",
+    "cover.previewAlt": "Previsualització de la portada",
+    "cover.noCover": "Cap imatge de portada seleccionada",
+    "cover.dropText": "Fes clic o arrossega una imatge aquí",
+    "cover.supportedFormats": "Compatible amb PNG, JPG, WEBP, GIF, SVG",
+    "cover.selectedFile": "Seleccionada: {name}",
+    "cover.urlLabel": "URL DE LA IMATGE",
+    "cover.urlPlaceholder": "https://exemple.com/portada.png",
+    "cover.applyBtn": "APLICAR PORTADA",
+    "cover.currentLocal": "Imatge local",
+    "cover.currentUrl": "URL d'imatge",
+    "cover.invalidImage": "Selecciona un fitxer d'imatge vàlid.",
+    "cover.invalidUrl": "Introdueix una URL d'imatge vàlida.",
+    "cover.loadError": "No s'ha pogut carregar la imatge de portada.",
+    "cover.statusNone": "Sense portada"
   }
 }

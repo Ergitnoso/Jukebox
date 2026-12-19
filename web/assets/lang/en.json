@@ -347,6 +347,27 @@
     "modal.addToPlaylist.createNewBtn": "Create new playlist",
     "modal.addToPlaylist.alreadyAddedBadge": "ADDED",
     "toast.discAddedToPlaylist": "\"{title}\" ({code}) added to \"{name}\".",
-    "toast.discAlreadyInPlaylist": "This disc is already in \"{name}\"."
+    "toast.discAlreadyInPlaylist": "This disc is already in \"{name}\".",
+    "cover.label": "COVER IMAGE",
+    "cover.optional": "(optional)",
+    "cover.addBtn": "Add cover",
+    "cover.editBtn": "Edit cover",
+    "cover.removeBtn": "Remove cover",
+    "cover.modalTitle": "COVER IMAGE",
+    "cover.modalSubtitle": "Optional local image or URL",
+    "cover.previewAlt": "Cover preview",
+    "cover.noCover": "No cover image selected",
+    "cover.dropText": "Click or drag an image here",
+    "cover.supportedFormats": "Supports PNG, JPG, WEBP, GIF, SVG",
+    "cover.selectedFile": "Selected: {name}",
+    "cover.urlLabel": "IMAGE URL",
+    "cover.urlPlaceholder": "https://example.com/cover.png",
+    "cover.applyBtn": "APPLY COVER",
+    "cover.currentLocal": "Local image",
+    "cover.currentUrl": "Image URL",
+    "cover.invalidImage": "Select a valid image file.",
+    "cover.invalidUrl": "Enter a valid image URL.",
+    "cover.loadError": "Could not load the cover image.",
+    "cover.statusNone": "No cover"
   }
 }

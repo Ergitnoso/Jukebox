@@ -347,6 +347,27 @@
     "modal.addToPlaylist.createNewBtn": "Crear nueva playlist",
     "modal.addToPlaylist.alreadyAddedBadge": "AÑADIDO",
     "toast.discAddedToPlaylist": "\"{title}\" ({code}) añadido a \"{name}\".",
-    "toast.discAlreadyInPlaylist": "Este disco ya está en \"{name}\"."
+    "toast.discAlreadyInPlaylist": "Este disco ya está en \"{name}\".",
+    "cover.label": "IMAGEN DE PORTADA",
+    "cover.optional": "(opcional)",
+    "cover.addBtn": "Añadir cover",
+    "cover.editBtn": "Editar cover",
+    "cover.removeBtn": "Quitar cover",
+    "cover.modalTitle": "IMAGEN DE PORTADA",
+    "cover.modalSubtitle": "Imagen local o URL opcional",
+    "cover.previewAlt": "Vista previa de portada",
+    "cover.noCover": "Sin imagen de portada seleccionada",
+    "cover.dropText": "Haz clic o arrastra una imagen aquí",
+    "cover.supportedFormats": "Compatible con PNG, JPG, WEBP, GIF, SVG",
+    "cover.selectedFile": "Seleccionada: {name}",
+    "cover.urlLabel": "URL DE LA IMAGEN",
+    "cover.urlPlaceholder": "https://ejemplo.com/portada.png",
+    "cover.applyBtn": "APLICAR PORTADA",
+    "cover.currentLocal": "Imagen local",
+    "cover.currentUrl": "URL de imagen",
+    "cover.invalidImage": "Selecciona un archivo de imagen válido.",
+    "cover.invalidUrl": "Ingresa una URL de imagen válida.",
+    "cover.loadError": "No se pudo cargar la imagen de portada.",
+    "cover.statusNone": "Sin portada"
   }
 }

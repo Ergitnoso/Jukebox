@@ -347,6 +347,27 @@
     "modal.addToPlaylist.createNewBtn": "Skapa ny spellista",
     "modal.addToPlaylist.alreadyAddedBadge": "TILLAGD",
     "toast.discAddedToPlaylist": "\"{title}\" ({code}) tillagd i \"{name}\".",
-    "toast.discAlreadyInPlaylist": "Den här skivan finns redan i \"{name}\"."
+    "toast.discAlreadyInPlaylist": "Den här skivan finns redan i \"{name}\".",
+    "cover.label": "OMSLAGSBILD",
+    "cover.optional": "(valfri)",
+    "cover.addBtn": "Lägg till omslag",
+    "cover.editBtn": "Redigera omslag",
+    "cover.removeBtn": "Ta bort omslag",
+    "cover.modalTitle": "OMSLAGSBILD",
+    "cover.modalSubtitle": "Valfri lokal bild eller URL",
+    "cover.previewAlt": "Förhandsvisning av omslag",
+    "cover.noCover": "Ingen omslagsbild vald",
+    "cover.dropText": "Klicka eller dra en bild hit",
+    "cover.supportedFormats": "Stöder PNG, JPG, WEBP, GIF, SVG",
+    "cover.selectedFile": "Vald: {name}",
+    "cover.urlLabel": "BILD-URL",
+    "cover.urlPlaceholder": "https://exempel.com/omslag.png",
+    "cover.applyBtn": "ANVÄND OMSLAG",
+    "cover.currentLocal": "Lokal bild",
+    "cover.currentUrl": "Bild-URL",
+    "cover.invalidImage": "Välj en giltig bildfil.",
+    "cover.invalidUrl": "Ange en giltig bild-URL.",
+    "cover.loadError": "Kunde inte ladda omslagsbilden.",
+    "cover.statusNone": "Inget omslag"
   }
 }

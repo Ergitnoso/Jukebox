@@ -347,6 +347,27 @@
     "modal.addToPlaylist.createNewBtn": "Nieuwe afspeellijst maken",
     "modal.addToPlaylist.alreadyAddedBadge": "TOEGEVOEGD",
     "toast.discAddedToPlaylist": "\"{title}\" ({code}) toegevoegd aan \"{name}\".",
-    "toast.discAlreadyInPlaylist": "Deze schijf staat al in \"{name}\"."
+    "toast.discAlreadyInPlaylist": "Deze schijf staat al in \"{name}\".",
+    "cover.label": "HOESAFBEELDING",
+    "cover.optional": "(optioneel)",
+    "cover.addBtn": "Hoes toevoegen",
+    "cover.editBtn": "Hoes bewerken",
+    "cover.removeBtn": "Hoes verwijderen",
+    "cover.modalTitle": "HOESAFBEELDING",
+    "cover.modalSubtitle": "Optionele lokale afbeelding of URL",
+    "cover.previewAlt": "Voorbeeld van hoes",
+    "cover.noCover": "Geen hoesafbeelding geselecteerd",
+    "cover.dropText": "Klik of sleep een afbeelding hierheen",
+    "cover.supportedFormats": "Ondersteunt PNG, JPG, WEBP, GIF, SVG",
+    "cover.selectedFile": "Geselecteerd: {name}",
+    "cover.urlLabel": "AFBEELDINGS-URL",
+    "cover.urlPlaceholder": "https://voorbeeld.com/hoes.png",
+    "cover.applyBtn": "HOES TOEPASSEN",
+    "cover.currentLocal": "Lokale afbeelding",
+    "cover.currentUrl": "Afbeeldings-URL",
+    "cover.invalidImage": "Selecteer een geldig afbeeldingsbestand.",
+    "cover.invalidUrl": "Voer een geldige afbeeldings-URL in.",
+    "cover.loadError": "Kan de hoesafbeelding niet laden.",
+    "cover.statusNone": "Geen hoes"
   }
 }

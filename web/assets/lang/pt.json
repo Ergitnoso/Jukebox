@@ -347,6 +347,27 @@
     "modal.addToPlaylist.createNewBtn": "Criar nova playlist",
     "modal.addToPlaylist.alreadyAddedBadge": "ADICIONADO",
     "toast.discAddedToPlaylist": "\"{title}\" ({code}) adicionado à \"{name}\".",
-    "toast.discAlreadyInPlaylist": "Este disco já está em \"{name}\"."
+    "toast.discAlreadyInPlaylist": "Este disco já está em \"{name}\".",
+    "cover.label": "IMAGEM DE CAPA",
+    "cover.optional": "(opcional)",
+    "cover.addBtn": "Adicionar capa",
+    "cover.editBtn": "Editar capa",
+    "cover.removeBtn": "Remover capa",
+    "cover.modalTitle": "IMAGEM DE CAPA",
+    "cover.modalSubtitle": "Imagem local ou URL opcional",
+    "cover.previewAlt": "Pré-visualização da capa",
+    "cover.noCover": "Nenhuma imagem de capa selecionada",
+    "cover.dropText": "Clique ou arraste uma imagem aqui",
+    "cover.supportedFormats": "Suporta PNG, JPG, WEBP, GIF, SVG",
+    "cover.selectedFile": "Selecionada: {name}",
+    "cover.urlLabel": "URL DA IMAGEM",
+    "cover.urlPlaceholder": "https://exemplo.com/capa.png",
+    "cover.applyBtn": "APLICAR CAPA",
+    "cover.currentLocal": "Imagem local",
+    "cover.currentUrl": "URL da imagem",
+    "cover.invalidImage": "Selecione um arquivo de imagem válido.",
+    "cover.invalidUrl": "Digite uma URL de imagem válida.",
+    "cover.loadError": "Não foi possível carregar a imagem de capa.",
+    "cover.statusNone": "Sem capa"
   }
 }

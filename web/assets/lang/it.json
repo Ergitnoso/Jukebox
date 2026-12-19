@@ -347,6 +347,27 @@
     "modal.addToPlaylist.createNewBtn": "Crea nuova playlist",
     "modal.addToPlaylist.alreadyAddedBadge": "AGGIUNTO",
     "toast.discAddedToPlaylist": "\"{title}\" ({code}) aggiunto a \"{name}\".",
-    "toast.discAlreadyInPlaylist": "Questo disco è già in \"{name}\"."
+    "toast.discAlreadyInPlaylist": "Questo disco è già in \"{name}\".",
+    "cover.label": "IMMAGINE COPERTINA",
+    "cover.optional": "(opzionale)",
+    "cover.addBtn": "Aggiungi copertina",
+    "cover.editBtn": "Modifica copertina",
+    "cover.removeBtn": "Rimuovi copertina",
+    "cover.modalTitle": "IMMAGINE COPERTINA",
+    "cover.modalSubtitle": "Immagine locale o URL opzionale",
+    "cover.previewAlt": "Anteprima copertina",
+    "cover.noCover": "Nessuna immagine di copertina selezionata",
+    "cover.dropText": "Fai clic o trascina un'immagine qui",
+    "cover.supportedFormats": "Supporta PNG, JPG, WEBP, GIF, SVG",
+    "cover.selectedFile": "Selezionata: {name}",
+    "cover.urlLabel": "URL IMMAGINE",
+    "cover.urlPlaceholder": "https://esempio.com/copertina.png",
+    "cover.applyBtn": "APPLICA COPERTINA",
+    "cover.currentLocal": "Immagine locale",
+    "cover.currentUrl": "URL immagine",
+    "cover.invalidImage": "Seleziona un file immagine valido.",
+    "cover.invalidUrl": "Inserisci un URL immagine valido.",
+    "cover.loadError": "Impossibile caricare l'immagine di copertina.",
+    "cover.statusNone": "Nessuna copertina"
   }
 }
